@@ -18,6 +18,7 @@
 <style>
 :root{color-scheme:dark;--bg:#2a0420;--bg2:#7a0f55;--hot:#e0399a;--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.16);--line:rgba(255,255,255,.18);--ink:#fff;--mute:rgba(255,236,248,.72);--acc:#b9a4ff;--ok:#ffe08a}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{height:100%;background:#22031b}body{min-height:100%}
 body{margin:0;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;background:#3a0630 radial-gradient(120% 90% at 85% 10%,#d02a8a 0%,#8c1263 38%,#3d0630 75%,#22031b 100%) fixed}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -34,6 +35,10 @@ nav a.on{background:linear-gradient(180deg,#fff,#ffe3f3);color:#7a0f55;font-weig
 nav svg{width:20px;height:20px;flex:none}
 #syncB{margin-top:auto;padding:11px 14px;border-radius:14px;background:var(--glass2);min-height:44px;text-align:left}#syncB small{display:block;font-size:13px;color:var(--mute)}
 dialog{border:1px solid var(--line);border-radius:26px;padding:24px;max-width:420px;width:calc(100% - 32px);color:#fff;background:linear-gradient(160deg,#a51c74,#4a0838);box-shadow:0 30px 80px rgba(0,0,0,.5)}dialog::backdrop{background:rgba(20,0,15,.6)}dialog h2{margin:0 0 8px}
+.atabs{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(0,0,0,.22);margin:8px 0 10px}.atabs button{flex:1;min-height:40px;border-radius:99px;color:var(--mute)}.atabs button.on{background:#fff;color:#7a0f55;font-weight:600}
+.aform{display:flex;flex-direction:column;gap:8px}.aform input{min-height:46px;padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid var(--line);font-size:16px}
+.abtn{min-height:44px;padding:6px 18px;border-radius:99px;background:#fff;color:#7a0f55;font-weight:600}.abtn.ghost{background:var(--glass2);color:#fff;font-weight:400}
+.alink{margin-top:10px;color:var(--mute);text-decoration:underline;min-height:36px}.amsg{color:var(--mute);font-size:14px;margin:6px 0}.aclose{display:flex;justify-content:flex-end;margin-top:8px}
 main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
 header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px}
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
@@ -98,6 +103,28 @@ input[type=range]{width:100%;accent-color:#fff;height:32px}
 .goal{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .goal .row{justify-content:space-between}
 .goal .bar{height:12px;margin:8px 0}
+.ng{margin:14px 14px 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+nav a.portal{border:1px dashed var(--line)}nav a.portal span{margin-left:auto;opacity:.7}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:rgba(0,0,0,.2)}
+.seg button{min-height:36px;padding:4px 14px;border-radius:99px;font-size:14px;color:var(--mute)}
+.seg button.on{background:#fff;color:#7a0f55;font-weight:600}
+.calbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.calbar .nav{display:flex;gap:6px;align-items:center}
+.calbar .nav b{min-width:150px;text-align:center;font-weight:600}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--glass2);display:grid;place-items:center}
+.mon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mon .h{font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
+.mon button{min-height:58px;border-radius:12px;background:var(--glass);padding:6px 4px;text-align:center;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.mon button.o{opacity:.35}.mon button.t{background:#fff;color:#7a0f55;font-weight:700}
+.dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.dots i{width:6px;height:6px;border-radius:50%}
+.ev-dl{background:#ffe08a}.ev-ex{background:#ff7ab8}.ev-cls{background:#b9a4ff}.ev-st{background:#8ff0d2}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px}
+.wk h3{margin:0 0 6px;font-size:14px;font-weight:600}.wk .t h3{color:var(--ok)}
+.ev{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--glass2);margin-bottom:6px;font-size:14px}
+.ev i{width:8px;height:8px;border-radius:50%;flex:none;margin-top:7px}
+.ev small{display:block;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:13px;color:var(--mute)}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;border-radius:50%}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#ff7ab8;color:#4a0838;font-weight:600;margin-left:6px}
 .view{display:none}.view.on{display:block}
 .mob{display:none}
 @media(max-width:820px){
@@ -105,6 +132,7 @@ input[type=range]{width:100%;accent-color:#fff;height:32px}
  nav{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}
  .brand{display:none}
  nav a{flex:none;padding:8px 14px}
+ .ng{display:none}
  #syncB{margin:0;flex:none}
 }
 @media(prefers-reduced-motion:no-preference){.glass rect.w,.bar i,.ring circle.p{transition:all .5s ease}}
@@ -114,17 +142,46 @@ input[type=range]{width:100%;accent-color:#fff;height:32px}
 <div class="app">
 <nav aria-label="Sekce">
  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#fff"/><path d="M10 11l7 9 7-9M17 20v6" stroke="#b0186f" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>Můj rok<small>plánovač 2027</small></span></div>
- <a href="#dnes" data-v="dnes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Dnes</a>
- <a href="#tyden" data-v="tyden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Můj týden</a>
+ <a href="#prehled" data-v="prehled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Přehled</a>
+ <p class="ng">Osobní</p>
+ <a href="#dnes" data-v="dnes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Můj den</a>
  <a href="#poznamky" data-v="poznamky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg>Poznámky</a>
  <a href="#cile" data-v="cile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Cíle 2027</a>
- <button id="syncB">Synchronizace<small id="syncSt"></small></button>
+ <p class="ng">Škola</p>
+ <a href="#skola" data-v="skola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Rozvrh a termíny</a>
+ <a href="studium/" class="portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Studijní portál<span aria-hidden="true">↗</span></a>
+ <button id="syncB">Účet a synchronizace<small id="syncSt"></small></button>
 </nav>
 <main>
  <header class="top">
   <div><h1 id="hello">Dobré ráno</h1><p class="sub" id="date"></p></div>
   <span class="sample" id="sampleNote">Ukázková data — přepiš si je na svoje</span>
  </header>
+
+ <section class="view" id="v-prehled">
+  <div class="grid">
+   <div class="card wide" style="grid-column:1/-1">
+    <div class="calbar">
+     <div class="seg" role="tablist" aria-label="Zobrazení"><button data-cv="den">Den</button><button data-cv="tyden">Týden</button><button data-cv="mesic">Měsíc</button></div>
+     <div class="nav"><button class="ib" data-cm="-1" aria-label="Předchozí">‹</button><b id="calT"></b><button class="ib" data-cm="1" aria-label="Další">›</button><button class="pill" data-cm="0">Dnes</button></div>
+    </div>
+    <div id="cal"></div>
+    <div class="legend"><span><i class="ev-cls"></i>výuka</span><span><i class="ev-dl"></i>termín</span><span><i class="ev-ex"></i>zkouška</span><span><i class="ev-st"></i>studium</span></div>
+   </div>
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Nejbližší termíny<a class="r pill" href="#skola">Vše</a></h2>
+    <div id="dlMini"></div>
+   </div>
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Dnes ze studia<a class="r pill" href="studium/#dnes">Portál</a></h2>
+    <div id="stToday"></div>
+   </div>
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Můj den<a class="r pill" href="#dnes">Otevřít</a></h2>
+    <div id="dayMini"></div>
+   </div>
+  </div>
+ </section>
 
  <section class="view" id="v-dnes">
   <div class="grid">
@@ -187,14 +244,10 @@ input[type=range]{width:100%;accent-color:#fff;height:32px}
     <div class="row" style="margin-top:14px"><button class="pill" id="sugR">Začít znovu od dneška</button></div>
    </div>
 
-   <div class="card">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Nejbližší termíny<a class="r pill" href="#tyden">Vše</a></h2>
-    <div id="dlMini"></div>
-   </div>
   </div>
  </section>
 
- <section class="view" id="v-tyden">
+ <section class="view" id="v-skola">
   <div class="card" style="margin-bottom:16px">
    <h2>Rozvrh hodin</h2>
    <div class="week" id="week"></div>
@@ -212,6 +265,7 @@ input[type=range]{width:100%;accent-color:#fff;height:32px}
    <form class="add" id="dlF" style="flex-wrap:wrap">
     <input id="dlN" placeholder="Co odevzdat (např. Seminárka z ekonomie)" aria-label="Název termínu">
     <input id="dlD" type="date" aria-label="Datum" style="flex:none;width:170px">
+    <select id="dlC" aria-label="Druh"><option value="s">Škola</option><option value="o">Osobní</option></select>
     <button class="pill w">Přidat termín</button>
    </form>
   </div>
@@ -234,16 +288,10 @@ input[type=range]{width:100%;accent-color:#fff;height:32px}
  </section>
 </main>
 </div>
-<dialog id="dlg">
- <h2>Synchronizace</h2>
- <p class="mute">Přihlas se e-mailem a plánovač bude mít stejná data v mobilu i v počítači.</p>
- <form class="add" id="loginF"><input id="email" type="email" autocomplete="email" placeholder="tvuj@email.cz" aria-label="E-mail"><button class="pill w">Poslat odkaz</button></form>
- <div id="loggedIn" hidden><p>Přihlášená jako <b id="who"></b></p><button class="pill" id="logout">Odhlásit</button></div>
- <p id="dlgMsg" class="mute"></p>
- <div class="row" style="justify-content:flex-end"><button class="pill w" id="dlgX">Zavřít</button></div>
-</dialog>
+<dialog id="dlg"></dialog>
 
 <script src="config.js"></script>
+<script src="cloud.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
@@ -266,7 +314,10 @@ const SAMPLE=()=>({sample:true,days:{},
  goals:[{id:'g1',t:'Udělat státnice napoprvé',p:20},{id:'g2',t:'Uběhnout půlmaraton',p:35},{id:'g3',t:'Přečíst 24 knih',p:10},{id:'g4',t:'Najít stáž na léto',p:0}],
  sugar:plus(-4),stepGoal:8000,waterGoal:8});
 
-let S=SAMPLE(),tab='Škola',canSave=false,saveT=null,cloud=()=>{};
+let S=SAMPLE(),tab='Škola',cv='tyden',cd=ymd(new Date());
+const cloud=()=>window.Cloud&&Cloud.save();
+/* data ze studijního portálu (souhrn, který portál ukládá) */
+let ST=null;try{ST=JSON.parse(localStorage.getItem('studium')||'null')}catch(e){}
 try{const l=localStorage.getItem('planovac');if(l)S=JSON.parse(l)}catch(e){}
 const T=()=>ymd(new Date());
 const day=()=>{const k=T();return S.days[k]||(S.days[k]={water:0,steps:0,sleep:7,mood:null,h:{},s:{}})};
@@ -291,10 +342,10 @@ const pill='<svg viewBox="0 0 40 40"><rect x="6" y="14" width="28" height="12" r
 
 /* views */
 function route(){
- const v=['dnes','tyden','poznamky','cile'].includes(location.hash.slice(1))?location.hash.slice(1):'dnes';
+ let v=location.hash.slice(1);if(v==='tyden')v='skola';if(!['prehled','dnes','skola','poznamky','cile'].includes(v))v='prehled';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
- const h={dnes:null,tyden:'Můj týden',poznamky:'Poznámky',cile:'Cíle 2027'}[v];
+ const h={prehled:null,dnes:'Můj den',skola:'Rozvrh a termíny',poznamky:'Poznámky',cile:'Cíle 2027'}[v];
  const hr=new Date().getHours();
  $('hello').textContent=h||(hr<10?'Dobré ráno':hr<18?'Ahoj, jak to jde?':'Dobrý večer');
 }
@@ -343,7 +394,6 @@ function render(){
  // deadlines
  const dls=[...S.dls].sort((a,b)=>a.d.localeCompare(b.d));
  const dlRow=x=>{const n=daysBetween(T(),x.d);return `<div class="dl"><span>${esc(x.n)}<br><span class="mute">${parse(x.d).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}</span></span><span class="${n<=5?'soon':''}">${n<0?'po termínu':n===0?'dnes!':n===1?'zítra':'za '+n+' dní'}</span><div class="bar"><i style="width:${Math.max(4,Math.min(100,100-n*3))}%"></i></div></div>`};
- $('dlMini').innerHTML=dls.filter(x=>daysBetween(T(),x.d)>=0).slice(0,3).map(dlRow).join('')||'<p class="mute">Žádné termíny. Užívej si to.</p>';
  $('dls').innerHTML=dls.map(x=>dlRow(x).replace('</div></div>',`</div><button class="pill" data-dd="${x.id}" style="grid-column:1/-1;justify-self:start;min-height:36px">Hotovo / smazat</button></div>`)).join('')||'<p class="mute">Zatím žádné termíny.</p>';
  // week
  const wd=(now.getDay()+6)%7;
@@ -355,6 +405,50 @@ function render(){
  // goals
  $('goals').innerHTML=S.goals.map(g=>`<div class="goal"><div class="row"><span>${esc(g.t)}</span><span class="row"><button class="pill" data-g="${g.id}" data-v="-10" aria-label="Ubrat">−</button><b style="width:48px;text-align:center">${g.p} %</b><button class="pill w" data-g="${g.id}" data-v="10" aria-label="Přidat">+</button><button class="x pill" data-dg="${g.id}" aria-label="Smazat cíl">✕</button></span></div><div class="bar"><i style="width:${g.p}%"></i></div></div>`).join('');
  $('goalAvg').textContent=S.goals.length?'celkem '+Math.round(S.goals.reduce((a,g)=>a+g.p,0)/S.goals.length)+' %':'';
+ renderOverview();
+}
+
+/* přehled: kalendář den / týden / měsíc */
+const DN=['Po','Út','St','Čt','Pá','So','Ne'];
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const monday=s=>{const d=parse(s);return addD(s,-((d.getDay()+6)%7))};
+function evOn(k){
+ const d=parse(k),wd=(d.getDay()+6)%7,out=[];
+ S.classes.filter(c=>c.d===wd).sort((a,b)=>a.t.localeCompare(b.t)).forEach(c=>out.push({c:'cls',t:c.n,s:c.t+(c.r?' · '+c.r:'')}));
+ S.dls.filter(x=>x.d===k).forEach(x=>out.push({c:'dl',t:x.n,s:x.c==='o'?'osobní':'termín'}));
+ (ST?.sum?.exams||[]).filter(x=>x.d.slice(0,10)===k).forEach(x=>out.push({c:'ex',t:x.n,s:(x.kind||'zkouška')+(x.d.length>10?' · '+x.d.slice(11,16):'')}));
+ const sp=ST?.sum?.plan?.[k];if(sp&&sp.n)out.push({c:'st',t:'Studium: '+sp.n+' '+(sp.n===1?'úkol':sp.n<5?'úkoly':'úkolů'),s:'asi '+sp.min+' min'});
+ return out;
+}
+const evHtml=e=>`<div class="ev"><i class="ev-${e.c}"></i><span>${esc(e.t)}<small>${esc(e.s)}</small></span></div>`;
+function renderCal(){
+ document.querySelectorAll('[data-cv]').forEach(b=>{b.classList.toggle('on',b.dataset.cv===cv);b.setAttribute('aria-selected',b.dataset.cv===cv)});
+ const t=T();let h='',title='';
+ if(cv==='den'){
+  const E=evOn(cd);title=parse(cd).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'});
+  h=E.map(evHtml).join('')||'<p class="mute">Na tenhle den nic nemáš.</p>';
+ }else if(cv==='tyden'){
+  const m=monday(cd);title=parse(m).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+' – '+parse(addD(m,6)).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'});
+  h='<div class="wk">'+DN.map((n,i)=>{const k=addD(m,i);return `<div class="${k===t?'t':''}"><h3>${n} ${parse(k).getDate()}.${k===t?' · dnes':''}</h3>${evOn(k).map(evHtml).join('')||'<p class="mute" style="font-size:13px">volno</p>'}</div>`}).join('')+'</div>';
+ }else{
+  const d=parse(cd),first=ymd(new Date(d.getFullYear(),d.getMonth(),1)),start=monday(first);
+  title=d.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'});
+  h='<div class="mon">'+DN.map(n=>`<div class="h">${n}</div>`).join('');
+  for(let i=0;i<42;i++){const k=addD(start,i),x=parse(k);if(i===35&&x.getMonth()!==d.getMonth())break;
+   const E=evOn(k).filter(e=>e.c!=='cls');
+   h+=`<button data-cday="${k}" class="${x.getMonth()!==d.getMonth()?'o':''} ${k===t?'t':''}" aria-label="${x.toLocaleDateString('cs-CZ')}${E.length?', '+E.length+' události':''}">${x.getDate()}<span class="dots">${E.slice(0,4).map(e=>`<i class="ev-${e.c}"></i>`).join('')}</span></button>`}
+  h+='</div>';
+ }
+ $('calT').textContent=title;$('cal').innerHTML=h;
+}
+function renderOverview(){
+ renderCal();
+ const t=T(),items=[...S.dls.map(x=>({n:x.n,d:x.d,ex:false})),...(ST?.sum?.exams||[]).map(x=>({n:x.n,d:x.d.slice(0,10),ex:x.kind||'zkouška'}))].filter(x=>daysBetween(t,x.d)>=0).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5);
+ $('dlMini').innerHTML=items.map(x=>{const n=daysBetween(t,x.d);return `<div class="dl"><span>${esc(x.n)}${x.ex?`<span class="badge">${esc(x.ex)}</span>`:''}<br><span class="mute">${parse(x.d).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}</span></span><span class="${n<=5?'soon':''}">${n===0?'dnes!':n===1?'zítra':'za '+n+' dní'}</span></div>`}).join('')||'<p class="mute">Žádné termíny. Užívej si to.</p>';
+ const td=ST?.sum?.today;
+ $('stToday').innerHTML=td&&td.length?'<ul class="chk">'+td.map(x=>`<li class="${x.done?'done':''}"><span class="box ${x.done?'on':''}" aria-hidden="true"></span><span class="t">${esc(x.t)}<br><span class="mute">${esc(x.s)} · ${x.min} min</span></span></li>`).join('')+'</ul>':'<p class="mute">'+(ST?'Na dnešek nemáš nic ze studia.':'Otevři studijní portál a nastav si předměty a termíny zkoušek.')+'</p>';
+ const d=day();
+ $('dayMini').innerHTML=`<p style="margin:0 0 6px">Návyky: <b>${S.habits.filter(h=>d.h[h.id]).length} / ${S.habits.length}</b></p><p style="margin:0 0 6px">Voda: <b>${d.water} / ${S.waterGoal}</b> · Kroky: <b>${d.steps.toLocaleString('cs-CZ')}</b></p><p class="mute" style="margin:0">${d.mood==null?'Náladu jsi dnes ještě nezapsala.':'Nálada: '+MOODS[d.mood][0].toLowerCase()}</p>`;
 }
 
 /* events */
@@ -370,7 +464,7 @@ form('habF','habI',t=>S.habits.push({id:uid(),t}));
 form('supF','supI',t=>S.supps.push({id:uid(),t}));
 form('noteF','noteI',t=>S.notes.unshift({id:uid(),c:tab==='Vše'?S.cats[0]:tab,t}));
 form('goalF','goalI',t=>S.goals.push({id:uid(),t,p:0}));
-form('dlF','dlN',n=>S.dls.push({id:uid(),n,d:$('dlD').value||plus(7)}));
+form('dlF','dlN',n=>S.dls.push({id:uid(),n,d:$('dlD').value||plus(7),c:$('dlC').value}));
 form('clsF','clsN',n=>{S.classes.push({id:uid(),d:+$('clsD').value,t:$('clsT').value||'08:00',n,r:$('clsR').value.trim()});$('clsR').value=''});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const D=b.dataset,d=day();let hit=true;
@@ -381,6 +475,9 @@ document.addEventListener('click',e=>{
  else if(D.dd)S.dls=S.dls.filter(x=>x.id!==D.dd);
  else if(D.dc)S.classes=S.classes.filter(x=>x.id!==D.dc);
  else if(D.tab){tab=D.tab;render();return}
+ else if(D.cv){cv=D.cv;renderCal();return}
+ else if(D.cm!=null){const m=+D.cm;if(!m)cd=T();else if(cv==='den')cd=addD(cd,m);else if(cv==='tyden')cd=addD(cd,7*m);else{const x=parse(cd);cd=ymd(new Date(x.getFullYear(),x.getMonth()+m,1))}renderCal();return}
+ else if(D.cday){cd=D.cday;cv='den';renderCal();return}
  else if(D.n){const n=S.notes.find(x=>x.id===D.n);n.done=!n.done}
  else if(D.dn)S.notes=S.notes.filter(x=>x.id!==D.dn);
  else if(D.g){const g=S.goals.find(x=>x.id===D.g);g.p=Math.max(0,Math.min(100,g.p+ +D.v))}
@@ -392,45 +489,12 @@ document.addEventListener('click',e=>{
 route();render();
 setInterval(()=>{if($('date').textContent!==new Date().toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))render()},60000);
 
-/* cloud sync (Supabase) */
-const CFG=window.PLANNER_CONFIG||{};let sb=null,me=null;
-const st=$('syncSt');
-const setSt=t=>{st.textContent=t};
-function stamp(){S.ts=Date.now()}
-async function pull(){
- if(!sb||!me)return;
- const{data,error}=await sb.from('planner').select('data').eq('user_id',me.id).maybeSingle();
- if(error){setSt('Chyba synchronizace');return}
- const R=data?.data;
- if(R&&(S.sample||(R.ts||0)>(S.ts||0))){S=R;try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()}
- else if(!S.sample)await push();
- canSave=true;setSt('Synchronizováno: '+me.email);
-}
-async function push(){
- if(!sb||!me)return;
- const{error}=await sb.from('planner').upsert({user_id:me.id,data:S,updated_at:new Date().toISOString()});
- setSt(error?'Neuloženo do cloudu – zkusím znovu':'Synchronizováno: '+me.email);
-}
-cloud=()=>{stamp();if(sb&&me&&canSave){clearTimeout(saveT);saveT=setTimeout(push,700)}};
-const dlg=$('dlg');
-$('syncB').onclick=()=>{$('loggedIn').hidden=!me;$('loginF').hidden=!!me;$('dlgMsg').textContent=sb?'':'Synchronizace zatím není nastavená (soubor config.js). Data se ukládají jen v tomto prohlížeči.';dlg.showModal()};
-$('dlgX').onclick=()=>dlg.close();
-$('loginF').addEventListener('submit',async e=>{
- e.preventDefault();if(!sb)return;
- const email=$('email').value.trim();if(!email)return;
- const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
- $('dlgMsg').textContent=error?'Nepovedlo se: '+error.message:'Hotovo! Otevři e-mail a klikni na odkaz pro přihlášení.';
-});
-$('logout').onclick=async()=>{await sb?.auth.signOut();dlg.close()};
-if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase){
- sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);setSt('Nepřihlášeno – ukládá se jen sem');
- sb.auth.onAuthStateChange((ev,session)=>{
-  const u=session?.user||null;if(u?.id===me?.id)return;me=u;canSave=false;
-  $('who').textContent=me?me.email:'';
-  if(me)pull();else setSt('Nepřihlášeno – ukládá se jen sem');
- });
- addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
-}else setSt('Ukládá se jen v tomto prohlížeči');
+/* účet a synchronizace (cloud.js) */
+const setSt=t=>{$('syncSt').textContent=t};
+Cloud.init({table:'planner',get:()=>S,set:R=>{S=R;try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()},status:setSt,
+ onLogin:async()=>{const R=await Cloud.peek('studium');if(R&&(!ST||(R.ts||0)>(ST.ts||0))){ST=R;render()}}});
+$('syncB').onclick=()=>Cloud.show();
+addEventListener('storage',e=>{if(e.key==='studium'){try{ST=JSON.parse(e.newValue)}catch(x){}render()}});
 
 /* offline */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -1,0 +1,86 @@
+/* Studijní portál – světlý papírový vzhled, propojený s plánovačem (font Outfit, švestkově růžový akcent) */
+:root{color-scheme:light;--paper:#f8f2e7;--card:#fffdf8;--ink:#2a2030;--mute:#6f6474;--line:#e6dccb;--rule:#ece3d3;--acc:#a3165f;--acc2:#f6d6e6;--ok:#2f7d5b;--warn:#b5651d;--rp:#b8532a;--mudn:#1d6f69;--own:#5b4bb0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;background:var(--paper) repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+.hdr{position:sticky;top:0;z-index:5;background:rgba(248,242,231,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
+.hrow{display:flex;align-items:center;gap:10px;min-height:64px;flex-wrap:wrap}
+.logo{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:22px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
+.tabs{display:flex;gap:4px;margin-left:8px}
+.tabs a{padding:8px 14px;border-radius:99px;text-decoration:none;color:var(--mute);min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:var(--ink);color:#fff}
+.hbtn{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:6px 16px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;font-weight:500;text-decoration:none;color:var(--ink)}
+.btn:hover{background:#fff}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.p:hover{filter:brightness(1.08)}
+.btn.s{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.plan{background:linear-gradient(135deg,#7a0f55,#d02a8a);border:0;color:#fff}
+.btn.lost{border-color:var(--mute);color:var(--mute)}
+main{padding:28px 0 80px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.1;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 10px 24px -18px rgba(60,30,40,.35);position:relative}
+.card h2{margin:0 0 10px;font-size:20px}
+.card.tab{border-left:6px solid var(--c,var(--acc))}
+.mute{color:var(--mute);font-size:14px}
+.big{font-family:Fraunces,Georgia,serif;font-size:52px;line-height:1;font-weight:600}
+.big small{font-family:Outfit,sans-serif;font-size:15px;color:var(--mute);font-weight:400;margin-left:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:16px;padding:20px 22px;margin-bottom:18px}
+.now .t{flex:1 1 260px}
+.now .t b{font-family:Fraunces,Georgia,serif;font-size:22px;display:block;font-weight:600}
+.now .t span{opacity:.75}
+.now .btn{border-color:#fff;color:#fff}
+.now .btn.p{background:#fff;color:var(--ink)}
+.bar{height:8px;border-radius:9px;background:#efe6d6;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--acc));border-radius:9px}
+ul.list{list-style:none;padding:0;margin:0}
+ul.list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+ul.list li:last-child{border:0}
+ul.list li a{color:inherit;text-decoration:none;flex:1}
+ul.list li a:hover b{text-decoration:underline}
+.chk{width:26px;height:26px;flex:none;border-radius:7px;border:2px solid var(--ink);display:grid;place-items:center;background:#fff}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.chk.on::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+li.done b{text-decoration:line-through;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--acc);font-weight:600;white-space:nowrap}
+.tag.c{background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
+.chap{margin:18px 0 6px;font-size:17px}
+.item h1{font-size:clamp(26px,3.4vw,36px)}
+.task{font-size:18px;background:#fff7d6;border:1px solid #efe0a0;border-radius:12px;padding:14px 16px;margin:14px 0}
+.ex{padding-left:20px}.ex li{margin:6px 0}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:#fff}
+.q .a{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--ok)}
+.lat{font-style:italic;background:#fff;border-left:3px solid var(--c,var(--acc));padding:10px 14px;margin:10px 0}
+/* kartičky */
+.fc{perspective:1200px;max-width:560px;margin:10px auto}
+.fc button.card{width:100%;min-height:240px;display:grid;place-items:center;text-align:center;font-size:21px;font-family:Fraunces,Georgia,serif;padding:28px;background:#fff repeating-linear-gradient(180deg,transparent 0 31px,#f1e9da 31px 32px)}
+.fc button.card.back{background:#fff;font-family:Outfit,sans-serif;font-size:18px;border-color:var(--c,var(--acc))}
+.fc .hint{position:absolute;bottom:10px;left:0;right:0;font-size:13px;color:var(--mute);font-family:Outfit}
+/* časovač */
+.timer{position:fixed;right:16px;bottom:16px;z-index:8;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.timer[hidden]{display:none}
+.timer b{font-family:Fraunces,Georgia,serif;font-size:26px;font-variant-numeric:tabular-nums;min-width:74px}
+.timer small{display:block;opacity:.7;font-size:12px}
+.timer button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff}
+/* dialogy */
+dialog{border:1px solid var(--line);border-radius:18px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 30px 70px rgba(40,20,30,.3)}
+dialog::backdrop{background:rgba(42,32,48,.45)}
+dialog h2{margin:0 0 8px}
+.atabs{display:flex;gap:4px;padding:4px;border-radius:99px;background:#f1e9da;margin:8px 0 10px}.atabs button{flex:1;min-height:40px;border-radius:99px;color:var(--mute)}.atabs button.on{background:var(--ink);color:#fff;font-weight:600}
+.aform{display:flex;flex-direction:column;gap:8px}
+.aform input,input.f,select.f{min-height:46px;padding:8px 14px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:16px}
+.abtn{min-height:44px;padding:6px 18px;border-radius:99px;background:var(--acc);color:#fff;font-weight:600}.abtn.ghost{background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-weight:500}
+.alink{margin-top:10px;color:var(--mute);text-decoration:underline;min-height:36px}.amsg{color:var(--mute);font-size:14px;margin:6px 0}.aclose{display:flex;justify-content:flex-end;margin-top:8px}
+.calm{font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.35}
+@media(max-width:640px){.tabs{order:3;margin:0 0 8px;width:100%}.tabs a{flex:1;justify-content:center}.hbtn .lbl{display:none}}

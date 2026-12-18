@@ -12,10 +12,14 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 
 ## Stavba
 - `index.html` – celá aplikace (HTML + CSS + JS v jednom souboru, bez buildu).
-  - Sekce přes hash: `#dnes`, `#tyden`, `#poznamky`, `#cile`.
+  - Sekce přes hash: `#prehled` (kalendář den/týden/měsíc, nejbližší termíny, dnes ze studia), Osobní: `#dnes`, `#poznamky`, `#cile`; Škola: `#skola` (rozvrh + termíny), odkaz na `studium/`.
   - Stav je jeden objekt `S` (návyky, doplňky, rozvrh `classes`, termíny `dls`, poznámky, cíle, `days` = denní záznamy podle data, max 60 dní).
   - Ukládá se do `localStorage` (klíč `planovac`) + volitelně do Supabase.
   - Vzhled: sytě růžové „skleněné“ karty, font Outfit, tmavý vzhled vždy.
+- `cloud.js` – společné přihlášení (e-mail + heslo, registrace, zapomenuté heslo) a synchronizace pro obě části. `Cloud.init({table,get,set,status})`.
+- `studium/` – studijní portál (světlý papírový vzhled, Fraunces + Outfit). `app.js` logika, `data/` obsah předmětů převzatý z artefaktu „Moje studium PF“ (data-rp.js, data-mudn.js, data-extra.js; data-pribehy.js a data-cisla.js zatím nepoužité).
+  - Stav `P` v localStorage `studium` + tabulka `studium`. Do `P.sum` ukládá souhrn (zkoušky, dnešní plán, plán na 3 týdny), který čte plánovač (Přehled + kalendář).
+  - Plán: zbylé úkoly (`planOrder` / `fixedPlan`) se rovnoměrně rozpočítají do dnů před zkouškou; termín jde přepsat (`P.exam`).
 - `config.js` – `supabaseUrl` a `supabaseKey` (anon/publishable – veřejné). Prázdné = jen lokální ukládání.
 - `supabase.sql` – tabulka `planner` (user_id, data jsonb, updated_at) s RLS „každý jen svůj řádek“.
 - Synchronizace: přihlášení magic linkem (e-mail), novější verze vyhrává podle `S.ts`.
@@ -24,4 +28,6 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 ## Stav / co zbývá
 - [x] Supabase: projekt `muj-rok-planovac` (ref `agublaqheqnttosqcuvc`, Frankfurt), tabulka z `supabase.sql`, `config.js` vyplněn.
 - [ ] Supabase: v Authentication → URL Configuration nastavit Site URL + Redirect URL na adresu Pages (musí udělat majitelka v dashboardu).
+- [x] Portál krok 1: předměty, odpočet, plán dne, úkol s kvízem, časovač, kartičky, Jsem ztracená, vlastní předměty.
+- [ ] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
 - [ ] Nahradit ukázková data skutečnými předměty, termíny a cíli majitelky (až je pošle).
