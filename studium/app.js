@@ -23,14 +23,17 @@ function save() {
 }
 
 /* ---------- předměty ---------- */
-const BUILT = [window.SUBJ_RP, window.SUBJ_MUDN].filter(Boolean);
-const COL = { rp: 'var(--rp)', mudn: 'var(--mudn)' };
+const BUILT = [window.SUBJ_TP, window.SUBJ_UVP, window.SUBJ_OSP, window.SUBJ_UDS, window.SUBJ_RP, window.SUBJ_MUDN].filter(Boolean);
+const COL = { rp: 'var(--rp)', mudn: 'var(--mudn)', tp: 'var(--tp)', uvp: 'var(--uvp)', osp: 'var(--osp)' };
 function subjects() {
-  return [...BUILT.map(s => ({ ...s, exam: P.exam[s.id] || s.exam, built: true })),
+  return [...BUILT.map(s => ({ ...s, exam: P.exam[s.id] || s.exam, built: !!(s.chapters && s.chapters.length) })),
           ...P.own.map(o => ({ ...o, chapters: [], built: false }))];
 }
 const subj = id => subjects().find(s => s.id === id);
 const col = s => COL[s.id] || 'var(--own)';
+const isOwn = s => P.own.some(o => o.id === s.id);
+const rank = s => passed(s) ? 2 : s.exam && between(T(), s.exam) < 0 ? 1 : 0;
+const sorted = () => [...subjects()].sort((a, b) => rank(a) - rank(b) || (a.exam || '9').localeCompare(b.exam || '9'));
 function items(s) {
   const m = {};
   (s.chapters || []).forEach(c => c.items.forEach(i => m[i.id] = { ...i, ch: c }));
@@ -79,7 +82,7 @@ function nextUp() { return todayList().find(x => !isDone(x.s, x.it.id)); }
 function summary() {
   const t = T(), exams = [], pl = {}, today = [];
   subjects().forEach(s => {
-    if (s.exam && !passed(s)) exams.push({ n: s.name, d: s.exam, kind: s.kind || 'zkouška' });
+    if (s.exam && !passed(s)) exams.push({ n: s.name, d: s.exam, kind: s.kind || 'zkouška', room: s.room || '' });
     if (!s.built) return;
     const M = items(s), p = plan(s);
     Object.entries(p.days).forEach(([d, ids]) => {
@@ -151,7 +154,7 @@ function subjCard(s) {
     <span class="tag c" style="--c:${col(s)}">${esc(s.kind || 'zkouška')}</span>
     <h2 style="margin-top:8px">${esc(s.name)}</h2>
     <p style="margin:0 0 10px">${s.exam ? fmtD(s.exam) + ' · ' : ''}${countdown(s)}</p>
-    ${s.built ? `<div class="bar" style="--c:${col(s)}"><i style="width:${pc}%"></i></div><p class="mute" style="margin:6px 0 0">Hotovo ${p.all - p.left} z ${p.all} úkolů</p>` : '<p class="mute" style="margin:0">Vlastní předmět – jen termín v kalendáři</p>'}
+    ${s.built ? `<div class="bar" style="--c:${col(s)}"><i style="width:${pc}%"></i></div><p class="mute" style="margin:6px 0 0">Hotovo ${p.all - p.left} z ${p.all} úkolů</p>` : '<p class="mute" style="margin:0">Zatím jen termín – podklady k učení nemám</p>'}
   </a>`;
 }
 function itemRow(s, it) {
@@ -172,13 +175,13 @@ function viewToday() {
    <div class="card" style="grid-column:1/-1"><h2>Dnešní plán</h2>
     ${L.length ? '<ul class="list">' + L.map(x => itemRow(x.s, x.it)).join('') + '</ul>' : '<p class="mute">Žádný předmět nemá zkoušku v budoucnu. V části <a href="#predmety">Předměty</a> si nastav termíny a plán se sám rozpočítá do dnů.</p>'}
    </div>
-   ${[...subjects()].sort((a, b) => !!passed(a) - !!passed(b)).map(subjCard).join('')}
+   ${sorted().map(subjCard).join('')}
   </div>`;
 }
 
 function viewSubjects() {
   app.innerHTML = `<h1>Předměty</h1><p class="sub">Termíny zkoušek se samy ukážou v kalendáři plánovače.</p>
-  <div class="grid">${subjects().map(subjCard).join('')}
+  <div class="grid">${sorted().map(subjCard).join('')}
    <form class="card" id="ownF"><h2>Přidat předmět</h2>
     <p class="mute" style="margin-top:0">Pro předměty bez připraveného materiálu – hlídá jen termín.</p>
     <div class="aform"><input class="f" id="oN" placeholder="Název (např. Ústavní právo)" required aria-label="Název předmětu">
@@ -199,14 +202,14 @@ function viewSubj(s) {
   app.innerHTML = `<p><a href="#predmety">← Předměty</a></p>
   <span class="tag c" style="--c:${col(s)}">${esc(s.kind || 'zkouška')}</span>
   <h1 style="margin-top:8px">${esc(s.name)}</h1>
-  <p class="sub">${s.exam ? fmtD(s.exam) + (s.exam.length > 10 ? ' v ' + s.exam.slice(11, 16) : '') + ' · ' : ''}${countdown(s)}</p>
+  <p class="sub">${s.exam ? fmtD(s.exam) + (s.exam.length > 10 ? ' v ' + s.exam.slice(11, 16) : '') + (s.room ? ', ' + esc(s.room) : '') + ' · ' : ''}${countdown(s)}</p>
+  ${s.ai ? '<p class="hint">Výtah k tématům připravil Claude podle sylabu ze STAGu. Je to pomůcka na opakování – když se něco liší od skript nebo přednášky, platí skripta.</p>' : ''}
   <div class="grid">
    <div class="card"><h2>Termín</h2>
-    ${passed(s) ? `<p><span class="tag done">Splněno ✓</span> <span class="mute">${fmtD(passed(s))}</span></p>` : `<div class="row" style="margin-bottom:10px"><button type="button" class="abtn" id="pass">✓ Předmět splněn</button><button type="button" class="abtn ghost" id="again">Příprava na další termín</button></div>`}
-    ${passed(s) ? `<div class="row"><button type="button" class="abtn ghost" id="again">Příprava na další termín</button></div>` : ''}
-    <p class="hint" id="againH" hidden>Zadej datum dalšího termínu a ulož. Plán učení se znovu rozpočítá do dnů.</p>
+    ${passed(s) ? `<p><span class="tag done">Splněno ✓</span> <span class="mute">${fmtD(passed(s))}</span></p>` : `<div class="row" style="margin-bottom:10px"><button type="button" class="abtn" id="pass">✓ Předmět splněn</button></div>`}
+    ${passed(s) ? `<button type="button" class="alink" id="undo">Klikla jsem omylem – vrátit</button>` : ''}
     <form class="aform" id="exF" ${passed(s) ? 'hidden' : ''}><input class="f" type="datetime-local" id="exD" value="${esc((s.exam || '').slice(0, 16))}" aria-label="Datum a čas zkoušky">
-    <div class="row"><button class="abtn">Uložit termín</button>${s.built && P.exam[s.id] ? '<button type="button" class="abtn ghost" id="exR">Původní</button>' : ''}${!s.built ? '<button type="button" class="abtn ghost" id="ownDel">Smazat předmět</button>' : ''}</div></form>
+    <div class="row"><button class="abtn">Uložit termín</button>${!isOwn(s) && P.exam[s.id] ? '<button type="button" class="abtn ghost" id="exR">Původní</button>' : ''}${isOwn(s) ? '<button type="button" class="abtn ghost" id="ownDel">Smazat předmět</button>' : ''}</div></form>
     ${s.pass ? `<p class="mute">${esc(s.pass)}</p>` : ''}
    </div>
    ${s.built ? `<div class="card"><h2>Plán na další dny</h2>${nextDays.length ? '<ul class="list">' + nextDays.map(([d, ids]) => `<li><b style="flex:1;font-weight:500">${d === t ? 'Dnes' : fmtD(d)}</b><span class="mute">${ids.length} úkolů · ${ids.reduce((a, id) => a + (M[id]?.min || 0), 0)} min</span></li>`).join('') + '</ul>' : '<p class="mute">Zkouška už proběhla. Nastav nový termín a plán se znovu rozpočítá.</p>'}
@@ -217,8 +220,8 @@ function viewSubj(s) {
   ${exs ? `<div class="card" style="margin-top:16px"><h2>Cvičné ${s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'}</h2><ul class="list">${exs}</ul></div>` : ''}
   ${checks ? `<div class="card" style="margin-top:16px"><h2>Než půjdeš ke zkoušce</h2><ul class="list">${checks}</ul></div>` : ''}`;
   if ($('pass')) $('pass').onclick = () => { P.passed[s.id] = T(); save(); route(); };
-  $('again').onclick = () => { delete P.passed[s.id]; $('exF').hidden = false; $('againH').hidden = false; $('exD').focus(); try { $('exD').showPicker(); } catch (e) {} };
-  $('exF').onsubmit = e => { e.preventDefault(); const v = $('exD').value; if (!v) return; delete P.passed[s.id]; if (s.built) P.exam[s.id] = v; else P.own.find(o => o.id === s.id).exam = v; save(); route(); };
+  if ($('undo')) $('undo').onclick = () => { delete P.passed[s.id]; save(); route(); };
+  $('exF').onsubmit = e => { e.preventDefault(); const v = $('exD').value; if (!v) return; delete P.passed[s.id]; if (isOwn(s)) P.own.find(o => o.id === s.id).exam = v; else P.exam[s.id] = v; save(); route(); };
   if ($('exR')) $('exR').onclick = () => { delete P.exam[s.id]; save(); route(); };
   if ($('ownDel')) $('ownDel').onclick = () => { if (confirm('Smazat předmět ' + s.name + '?')) { P.own = P.own.filter(o => o.id !== s.id); save(); location.hash = '#predmety'; } };
 }

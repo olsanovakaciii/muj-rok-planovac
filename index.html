@@ -307,8 +307,8 @@ const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const SAMPLE=()=>({sample:true,days:{},
  habits:[{id:'h1',t:'Žádné sociální sítě před 10:00'},{id:'h2',t:'Bez kofeinu po 14:00'},{id:'h3',t:'30 minut čtení'},{id:'h4',t:'Do postele do 23:00'}],
  supps:[{id:'s1',t:'Vitamín D'},{id:'s2',t:'Hořčík'},{id:'s3',t:'Omega-3'}],
- classes:[{id:'c1',d:0,t:'09:00',n:'Mikroekonomie',r:'A201'},{id:'c2',d:0,t:'12:30',n:'Angličtina',r:'B14'},{id:'c3',d:1,t:'10:00',n:'Statistika',r:'A105'},{id:'c4',d:2,t:'09:00',n:'Mikroekonomie — cvičení',r:'C3'},{id:'c5',d:3,t:'14:00',n:'Marketing',r:'A201'},{id:'c6',d:4,t:'08:00',n:'Statistika — cvičení',r:'PC2'}],
- dls:[{id:'d1',n:'Seminární práce — marketing',d:plus(4)},{id:'d2',n:'Test ze statistiky',d:plus(9)},{id:'d3',n:'Esej z angličtiny',d:plus(16)}],
+ classes:[],
+ dls:[],
  cats:['Škola','Osobní','Nápady','Nákup'],
  notes:[{id:'n1',c:'Škola',t:'Napsat vyučujícímu kvůli konzultaci'},{id:'n2',c:'Osobní',t:'Zavolat babičce'},{id:'n3',c:'Nákup',t:'Sešity a zvýrazňovače'},{id:'n4',c:'Nápady',t:'Výlet do Vídně v březnu'}],
  goals:[{id:'g1',t:'Udělat státnice napoprvé',p:20},{id:'g2',t:'Uběhnout půlmaraton',p:35},{id:'g3',t:'Přečíst 24 knih',p:10},{id:'g4',t:'Najít stáž na léto',p:0}],
@@ -416,7 +416,7 @@ function evOn(k){
  const d=parse(k),wd=(d.getDay()+6)%7,out=[];
  S.classes.filter(c=>c.d===wd).sort((a,b)=>a.t.localeCompare(b.t)).forEach(c=>out.push({c:'cls',t:c.n,s:c.t+(c.r?' · '+c.r:'')}));
  S.dls.filter(x=>x.d===k).forEach(x=>out.push({c:'dl',t:x.n,s:x.c==='o'?'osobní':'termín'}));
- (ST?.sum?.exams||[]).filter(x=>x.d.slice(0,10)===k).forEach(x=>out.push({c:'ex',t:x.n,s:(x.kind||'zkouška')+(x.d.length>10?' · '+x.d.slice(11,16):'')}));
+ (ST?.sum?.exams||[]).filter(x=>x.d.slice(0,10)===k).forEach(x=>out.push({c:'ex',t:x.n,s:(x.kind||'zkouška')+(x.d.length>10?' · '+x.d.slice(11,16):'')+(x.room?' · '+x.room:'')}));
  const sp=ST?.sum?.plan?.[k];if(sp&&sp.n)out.push({c:'st',t:'Studium: '+sp.n+' '+(sp.n===1?'úkol':sp.n<5?'úkoly':'úkolů'),s:'asi '+sp.min+' min'});
  return out;
 }

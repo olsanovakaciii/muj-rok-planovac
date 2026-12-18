@@ -1,5 +1,5 @@
 /* Studijní portál – světlý papírový vzhled, propojený s plánovačem (font Outfit, švestkově růžový akcent) */
-:root{color-scheme:light;--paper:#f8f2e7;--card:#fffdf8;--ink:#2a2030;--mute:#6f6474;--line:#e6dccb;--rule:#ece3d3;--acc:#a3165f;--acc2:#f6d6e6;--ok:#2f7d5b;--warn:#b5651d;--rp:#b8532a;--mudn:#1d6f69;--own:#5b4bb0}
+:root{color-scheme:light;--paper:#f8f2e7;--card:#fffdf8;--ink:#2a2030;--mute:#6f6474;--line:#e6dccb;--rule:#ece3d3;--acc:#a3165f;--acc2:#f6d6e6;--ok:#2f7d5b;--warn:#b5651d;--rp:#b8532a;--mudn:#1d6f69;--own:#5b4bb0;--tp:#7a3e9d;--uvp:#2f5f98;--osp:#a0571b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--paper)}
