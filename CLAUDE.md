@@ -22,5 +22,6 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 - `manifest.webmanifest`, `sw.js`, `icons/` – instalace na plochu, offline.
 
 ## Stav / co zbývá
-- [ ] Supabase: vytvořit projekt, spustit `supabase.sql`, nastavit Site URL + Redirect URL na adresu Pages, doplnit `config.js`.
+- [x] Supabase: projekt `muj-rok-planovac` (ref `agublaqheqnttosqcuvc`, Frankfurt), tabulka z `supabase.sql`, `config.js` vyplněn.
+- [ ] Supabase: v Authentication → URL Configuration nastavit Site URL + Redirect URL na adresu Pages (musí udělat majitelka v dashboardu).
 - [ ] Nahradit ukázková data skutečnými předměty, termíny a cíli majitelky (až je pošle).
