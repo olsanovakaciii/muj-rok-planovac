@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studentský plánovač</title>
+<meta name="description" content="Osobní studentský plánovač v sytě růžovém skleněném vzhledu. Na stránce Dnes se zapisuje spánek, kroky, voda, nálada, doplňky a denní návyky; dál je týdenní rozvrh hodin s termíny odevzdání, poznámky s kategoriemi a cíle na rok 2027 s průběhem. Připomíná aplikace typu daily planner, habit tracker nebo wellness dashboard.">
+<meta name="theme-color" content="#5a0a43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Můj rok">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0420;--bg2:#7a0f55;--hot:#e0399a;--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.16);--line:rgba(255,255,255,.18);--ink:#fff;--mute:rgba(255,236,248,.72);--acc:#b9a4ff;--ok:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:#22031b}body{min-height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;background:#3a0630 radial-gradient(120% 90% at 85% 10%,#d02a8a 0%,#8c1263 38%,#3d0630 75%,#22031b 100%) fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:10px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100%}
+nav{padding:24px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;background:rgba(40,3,30,.35);border-right:1px solid var(--line);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:10px;margin:0 8px 22px;font-weight:600;line-height:1.1}
+.brand small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;color:var(--mute);text-decoration:none;min-height:44px}
+nav a:hover{background:var(--glass)}
+.card a.pill{color:inherit;text-decoration:none}
+nav a.on{background:linear-gradient(180deg,#fff,#ffe3f3);color:#7a0f55;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+nav svg{width:20px;height:20px;flex:none}
+#syncB{margin-top:auto;padding:11px 14px;border-radius:14px;background:var(--glass2);min-height:44px;text-align:left}#syncB small{display:block;font-size:13px;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:26px;padding:24px;max-width:420px;width:calc(100% - 32px);color:#fff;background:linear-gradient(160deg,#a51c74,#4a0838);box-shadow:0 30px 80px rgba(0,0,0,.5)}dialog::backdrop{background:rgba(20,0,15,.6)}dialog h2{margin:0 0 8px}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:6px 0 0}
+.sample{font-size:13px;color:var(--mute);background:var(--glass);padding:6px 12px;border-radius:99px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{position:relative;padding:20px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px rgba(30,0,20,.35);backdrop-filter:blur(20px)}
+.card.wide{grid-column:span 2}
+@media(max-width:700px){.card.wide{grid-column:auto}}
+.card h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:17px;font-weight:600}
+.card h2 svg{width:20px;height:20px}
+.card h2 .r{margin-left:auto}
+.big{font-size:48px;font-weight:300;line-height:1}
+.big small{font-size:16px;color:var(--mute);margin-left:6px}
+.mute{color:var(--mute);font-size:14px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 16px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);font-size:14px}
+.pill:hover{background:rgba(255,255,255,.24)}
+.pill.w{background:#fff;color:#7a0f55;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ul.chk{list-style:none;padding:0;margin:0}
+ul.chk li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+ul.chk li:last-child{border:0}
+.box{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center}
+.box.on{background:#fff;border-color:#fff}
+.box.on::after{content:"";width:10px;height:6px;border:solid #b0186f;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+li.done span.t{text-decoration:line-through;color:var(--mute)}
+li .x{margin-left:auto;opacity:.5;width:32px;height:32px;border-radius:50%}
+li .x:hover{opacity:1;background:var(--glass)}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input,.add select,input.f{flex:1;min-height:44px;padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid var(--line);font-size:16px}
+.add select{flex:none;width:auto}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.5)}
+input[type=range]{width:100%;accent-color:#fff;height:32px}
+.gauge{width:100%;max-width:300px;display:block;margin:0 auto}
+.ring{width:150px;height:150px;flex:none}
+.glass{width:96px;height:120px;flex:none}
+.moods{display:flex;justify-content:space-between;gap:6px}
+.moods button{flex:1;aspect-ratio:1;max-width:64px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid transparent}
+.moods button.on{background:#fff;box-shadow:0 0 30px rgba(255,255,255,.6)}
+.moods svg{width:70%;height:70%}
+.supps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.supp{padding:12px 8px;border-radius:18px;background:var(--glass);border:1px solid var(--line);text-align:center;font-size:14px;min-height:96px}
+.supp.on{background:linear-gradient(160deg,#fff,#ffd3ee);color:#7a0f55;font-weight:600}
+.supp svg{width:34px;height:34px;display:block;margin:0 auto 6px}
+.bar{height:8px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#fff,#ffc4e6);border-radius:9px}
+.streak{display:flex;gap:6px;margin-top:10px}
+.streak i{flex:1;height:8px;border-radius:9px;background:rgba(0,0,0,.25)}
+.streak i.on{background:#fff}
+.week{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.day h3{margin:0 0 8px;font-size:15px;font-weight:600}
+.day.today h3{color:var(--ok)}
+.cls{padding:10px 12px;border-radius:16px;background:var(--glass2);margin-bottom:8px;font-size:14px;position:relative}
+.cls b{display:block;font-weight:600}
+.cls .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;opacity:.5}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);align-items:center}
+.dl .bar{grid-column:1/-1}
+.dl .soon{color:var(--ok);font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:40px;padding:6px 16px;border-radius:99px;background:var(--glass);font-size:14px}
+.tabs button.on{background:#fff;color:#7a0f55;font-weight:600}
+.goal{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.goal .row{justify-content:space-between}
+.goal .bar{height:12px;margin:8px 0}
+.view{display:none}.view.on{display:block}
+.mob{display:none}
+@media(max-width:820px){
+ .app{grid-template-columns:1fr}
+ nav{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}
+ .brand{display:none}
+ nav a{flex:none;padding:8px 14px}
+ #syncB{margin:0;flex:none}
+}
+@media(prefers-reduced-motion:no-preference){.glass rect.w,.bar i,.ring circle.p{transition:all .5s ease}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Sekce">
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#fff"/><path d="M10 11l7 9 7-9M17 20v6" stroke="#b0186f" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>Můj rok<small>plánovač 2027</small></span></div>
+ <a href="#dnes" data-v="dnes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Dnes</a>
+ <a href="#tyden" data-v="tyden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Můj týden</a>
+ <a href="#poznamky" data-v="poznamky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg>Poznámky</a>
+ <a href="#cile" data-v="cile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Cíle 2027</a>
+ <button id="syncB">Synchronizace<small id="syncSt"></small></button>
+</nav>
+<main>
+ <header class="top">
+  <div><h1 id="hello">Dobré ráno</h1><p class="sub" id="date"></p></div>
+  <span class="sample" id="sampleNote">Ukázková data — přepiš si je na svoje</span>
+ </header>
+
+ <section class="view" id="v-dnes">
+  <div class="grid">
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg>Spánek<span class="r mute" id="sleepLbl"></span></h2>
+    <svg class="gauge" id="gauge" viewBox="0 0 300 210"></svg>
+    <label class="mute" for="sleep">Kolik hodin jsi spala?</label>
+    <input type="range" id="sleep" min="0" max="12" step="0.25">
+   </div>
+
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 20c-2 0-3-2-2-4l2-5c1-2 4-1 4 1l-1 6c0 1-1 2-3 2zM15 14c-2 0-3-2-2-4l1-5c1-2 4-2 4 0l-1 7c0 1-1 2-2 2z"/></svg>Kroky</h2>
+    <div class="row" style="gap:18px;flex-wrap:nowrap">
+     <svg class="ring" id="ring" viewBox="0 0 150 150"></svg>
+     <div class="row" style="flex-direction:column;align-items:stretch">
+      <button class="pill w" id="st1">+ 1 000</button>
+      <button class="pill" id="st5">+ 500</button>
+      <button class="pill" id="st0">Vynulovat</button>
+     </div>
+    </div>
+   </div>
+
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Voda<span class="r mute" id="waterL"></span></h2>
+    <div class="row" style="gap:18px;flex-wrap:nowrap">
+     <svg class="glass" id="glass" viewBox="0 0 96 120"></svg>
+     <div>
+      <div class="big" id="waterN"></div>
+      <div class="row" style="margin-top:12px">
+       <button class="pill w" id="w1">+ sklenice</button>
+       <button class="pill" id="wu">Zpět</button>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18a4 4 0 1 1 1-8 5 5 0 0 1 9.6 1.5A3.5 3.5 0 0 1 17 18z"/></svg>Jak se dnes cítíš?</h2>
+    <div class="moods" id="moods"></div>
+    <p class="mute" id="moodL" style="margin:12px 0 0"></p>
+   </div>
+
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg>Návyky dne<span class="r mute" id="habN"></span></h2>
+    <ul class="chk" id="habits"></ul>
+    <form class="add" id="habF"><input id="habI" placeholder="Nový návyk" aria-label="Nový návyk"><button class="pill w">Přidat</button></form>
+   </div>
+
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)"/></svg>Doplňky</h2>
+    <div class="supps" id="supps"></div>
+    <form class="add" id="supF"><input id="supI" placeholder="Např. Vitamín C" aria-label="Nový doplněk"><button class="pill w">Přidat</button></form>
+   </div>
+
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>Bez cukru</h2>
+    <div class="big" id="sugN"></div>
+    <p class="mute" id="sugL" style="margin:6px 0 0"></p>
+    <div class="streak" id="sugS"></div>
+    <div class="row" style="margin-top:14px"><button class="pill" id="sugR">Začít znovu od dneška</button></div>
+   </div>
+
+   <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Nejbližší termíny<a class="r pill" href="#tyden">Vše</a></h2>
+    <div id="dlMini"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="v-tyden">
+  <div class="card" style="margin-bottom:16px">
+   <h2>Rozvrh hodin</h2>
+   <div class="week" id="week"></div>
+   <form class="add" id="clsF" style="flex-wrap:wrap">
+    <select id="clsD" aria-label="Den"><option value="0">Pondělí</option><option value="1">Úterý</option><option value="2">Středa</option><option value="3">Čtvrtek</option><option value="4">Pátek</option></select>
+    <input id="clsT" type="time" value="09:00" aria-label="Začátek" style="flex:none;width:120px">
+    <input id="clsN" placeholder="Předmět" aria-label="Předmět">
+    <input id="clsR" placeholder="Učebna" aria-label="Učebna" style="flex:none;width:120px">
+    <button class="pill w">Přidat hodinu</button>
+   </form>
+  </div>
+  <div class="card">
+   <h2>Termíny a odevzdání</h2>
+   <div id="dls"></div>
+   <form class="add" id="dlF" style="flex-wrap:wrap">
+    <input id="dlN" placeholder="Co odevzdat (např. Seminárka z ekonomie)" aria-label="Název termínu">
+    <input id="dlD" type="date" aria-label="Datum" style="flex:none;width:170px">
+    <button class="pill w">Přidat termín</button>
+   </form>
+  </div>
+ </section>
+
+ <section class="view" id="v-poznamky">
+  <div class="card">
+   <div class="tabs" id="tabs"></div>
+   <ul class="chk" id="notes"></ul>
+   <form class="add" id="noteF"><input id="noteI" placeholder="Napiš poznámku nebo úkol…" aria-label="Nová poznámka"><button class="pill w">Přidat</button></form>
+  </div>
+ </section>
+
+ <section class="view" id="v-cile">
+  <div class="card">
+   <h2>Cíle na rok 2027<span class="r mute" id="goalAvg"></span></h2>
+   <div id="goals"></div>
+   <form class="add" id="goalF"><input id="goalI" placeholder="Nový cíl (např. Naučit se španělsky na B1)" aria-label="Nový cíl"><button class="pill w">Přidat cíl</button></form>
+  </div>
+ </section>
+</main>
+</div>
+<dialog id="dlg">
+ <h2>Synchronizace</h2>
+ <p class="mute">Přihlas se e-mailem a plánovač bude mít stejná data v mobilu i v počítači.</p>
+ <form class="add" id="loginF"><input id="email" type="email" autocomplete="email" placeholder="tvuj@email.cz" aria-label="E-mail"><button class="pill w">Poslat odkaz</button></form>
+ <div id="loggedIn" hidden><p>Přihlášená jako <b id="who"></b></p><button class="pill" id="logout">Odhlásit</button></div>
+ <p id="dlgMsg" class="mute"></p>
+ <div class="row" style="justify-content:flex-end"><button class="pill w" id="dlgX">Zavřít</button></div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+
+const SAMPLE=()=>({sample:true,days:{},
+ habits:[{id:'h1',t:'Žádné sociální sítě před 10:00'},{id:'h2',t:'Bez kofeinu po 14:00'},{id:'h3',t:'30 minut čtení'},{id:'h4',t:'Do postele do 23:00'}],
+ supps:[{id:'s1',t:'Vitamín D'},{id:'s2',t:'Hořčík'},{id:'s3',t:'Omega-3'}],
+ classes:[{id:'c1',d:0,t:'09:00',n:'Mikroekonomie',r:'A201'},{id:'c2',d:0,t:'12:30',n:'Angličtina',r:'B14'},{id:'c3',d:1,t:'10:00',n:'Statistika',r:'A105'},{id:'c4',d:2,t:'09:00',n:'Mikroekonomie — cvičení',r:'C3'},{id:'c5',d:3,t:'14:00',n:'Marketing',r:'A201'},{id:'c6',d:4,t:'08:00',n:'Statistika — cvičení',r:'PC2'}],
+ dls:[{id:'d1',n:'Seminární práce — marketing',d:plus(4)},{id:'d2',n:'Test ze statistiky',d:plus(9)},{id:'d3',n:'Esej z angličtiny',d:plus(16)}],
+ cats:['Škola','Osobní','Nápady','Nákup'],
+ notes:[{id:'n1',c:'Škola',t:'Napsat vyučujícímu kvůli konzultaci'},{id:'n2',c:'Osobní',t:'Zavolat babičce'},{id:'n3',c:'Nákup',t:'Sešity a zvýrazňovače'},{id:'n4',c:'Nápady',t:'Výlet do Vídně v březnu'}],
+ goals:[{id:'g1',t:'Udělat státnice napoprvé',p:20},{id:'g2',t:'Uběhnout půlmaraton',p:35},{id:'g3',t:'Přečíst 24 knih',p:10},{id:'g4',t:'Najít stáž na léto',p:0}],
+ sugar:plus(-4),stepGoal:8000,waterGoal:8});
+
+let S=SAMPLE(),tab='Škola',canSave=false,saveT=null,cloud=()=>{};
+try{const l=localStorage.getItem('planovac');if(l)S=JSON.parse(l)}catch(e){}
+const T=()=>ymd(new Date());
+const day=()=>{const k=T();return S.days[k]||(S.days[k]={water:0,steps:0,sleep:7,mood:null,h:{},s:{}})};
+
+function save(){
+ S.sample=false;$('sampleNote').hidden=true;
+ const keys=Object.keys(S.days).sort();while(keys.length>60)delete S.days[keys.shift()];
+ try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}
+ cloud();
+ try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}
+}
+const ch=f=>(...a)=>{f(...a);save();render()};
+
+/* icons */
+const MOODS=[
+ ['Bouřka','<path d="M18 40a12 12 0 1 1 4-23 15 15 0 0 1 28 6 9 9 0 0 1-2 17z" fill="#c9b8e8"/><path d="M34 42l-6 10h7l-4 10" stroke="#ffe08a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+ ['Déšť','<path d="M18 38a12 12 0 1 1 4-23 15 15 0 0 1 28 6 9 9 0 0 1-2 17z" fill="#d9cff0"/><path d="M22 46l-3 8M34 46l-3 8M46 46l-3 8" stroke="#9fd3ff" stroke-width="4" stroke-linecap="round"/>'],
+ ['Zataženo','<path d="M16 46a13 13 0 1 1 5-25 16 16 0 0 1 30 7 9 9 0 0 1-2 18z" fill="#f1ecfa"/>'],
+ ['Polojasno','<circle cx="40" cy="24" r="12" fill="#ffd36e"/><path d="M14 50a11 11 0 1 1 4-21 14 14 0 0 1 26 6 8 8 0 0 1-2 15z" fill="#fff"/>'],
+ ['Slunečno','<circle cx="32" cy="32" r="13" fill="#ffd36e"/><g stroke="#ffd36e" stroke-width="4" stroke-linecap="round"><path d="M32 6v6M32 52v6M6 32h6M52 32h6M14 14l4 4M46 46l4 4M14 50l4-4M46 18l4-4"/></g>']];
+const pill='<svg viewBox="0 0 40 40"><rect x="6" y="14" width="28" height="12" rx="6" transform="rotate(-35 20 20)" fill="currentColor" opacity=".9"/><path d="M20 12v16" transform="rotate(-35 20 20)" stroke="#fff" stroke-width="2" opacity=".5"/></svg>';
+
+/* views */
+function route(){
+ const v=['dnes','tyden','poznamky','cile'].includes(location.hash.slice(1))?location.hash.slice(1):'dnes';
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ const h={dnes:null,tyden:'Můj týden',poznamky:'Poznámky',cile:'Cíle 2027'}[v];
+ const hr=new Date().getHours();
+ $('hello').textContent=h||(hr<10?'Dobré ráno':hr<18?'Ahoj, jak to jde?':'Dobrý večer');
+}
+addEventListener('hashchange',route);
+
+function gauge(h){
+ const g=$('gauge'),cx=150,cy=150,R=120;let s='';
+ for(let i=0;i<=48;i++){const a=Math.PI*(1-i/48),on=i/48<=h/12,r1=R-(i%4?8:16);
+  s+=`<line x1="${cx+Math.cos(a)*r1}" y1="${cy-Math.sin(a)*r1}" x2="${cx+Math.cos(a)*R}" y2="${cy-Math.sin(a)*R}" stroke="${on?'#fff':'rgba(255,255,255,.25)'}" stroke-width="${i%4?2:3}" stroke-linecap="round"/>`}
+ const a=Math.PI*(1-h/12);
+ s+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*(R-30)}" y2="${cy-Math.sin(a)*(R-30)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="#fff"/>`;
+ const hh=Math.floor(h),mm=Math.round((h-hh)*60);
+ s+=`<text x="${cx}" y="${cy+52}" text-anchor="middle" fill="#fff" font-size="40" font-weight="300">${hh}:${pad(mm)}<tspan font-size="16" fill="rgba(255,255,255,.7)"> h</tspan></text>`;
+ s+=`<text x="22" y="166" fill="rgba(255,255,255,.7)" font-size="13">0</text><text x="270" y="166" fill="rgba(255,255,255,.7)" font-size="13">12</text>`;
+ g.innerHTML=s;
+ $('sleepLbl').textContent=h<6?'málo':h<7?'ujde to':h<=9?'super':'hodně';
+}
+
+function render(){
+ const d=day(),now=new Date();
+ $('date').textContent=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('sampleNote').hidden=!S.sample;
+ // sleep
+ if(document.activeElement!==$('sleep'))$('sleep').value=d.sleep;gauge(d.sleep);
+ // steps
+ const p=Math.min(1,d.steps/S.stepGoal),C=2*Math.PI*62;
+ $('ring').innerHTML=`<circle cx="75" cy="75" r="62" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="14"/><circle class="p" cx="75" cy="75" r="62" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 75 75)"/><text x="75" y="78" text-anchor="middle" fill="#fff" font-size="28" font-weight="300">${d.steps.toLocaleString('cs-CZ')}</text><text x="75" y="100" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="13">z ${S.stepGoal.toLocaleString('cs-CZ')}</text>`;
+ // water
+ const wp=Math.min(1,d.water/S.waterGoal),H=96*wp;
+ $('glass').innerHTML=`<defs><clipPath id="gc"><path d="M10 8h76l-8 104H18z"/></clipPath><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="1" stop-color="#8f6cf0"/></linearGradient></defs><path d="M10 8h76l-8 104H18z" fill="rgba(255,255,255,.14)"/><rect class="w" clip-path="url(#gc)" x="0" y="${112-H}" width="96" height="${H}" fill="url(#wg)"/><path d="M10 8h76l-8 104H18z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M20 18l6 80" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-linecap="round"/>`;
+ $('waterN').innerHTML=`${d.water}<small>z ${S.waterGoal} sklenic</small>`;
+ $('waterL').textContent=(d.water*0.25).toLocaleString('cs-CZ')+' l';
+ // mood
+ $('moods').innerHTML=MOODS.map((m,i)=>`<button data-m="${i}" class="${d.mood===i?'on':''}" aria-label="${m[0]}" aria-pressed="${d.mood===i}"><svg viewBox="0 0 64 64">${m[1]}</svg></button>`).join('');
+ $('moodL').textContent=d.mood==null?'Vyber počasí, které odpovídá tvé náladě.':'Dnes: '+MOODS[d.mood][0].toLowerCase();
+ // habits
+ $('habits').innerHTML=S.habits.map(h=>`<li class="${d.h[h.id]?'done':''}"><button class="box ${d.h[h.id]?'on':''}" data-h="${h.id}" aria-label="Splněno: ${esc(h.t)}"></button><span class="t">${esc(h.t)}</span><button class="x" data-dh="${h.id}" aria-label="Smazat">✕</button></li>`).join('');
+ $('habN').textContent=S.habits.filter(h=>d.h[h.id]).length+' / '+S.habits.length;
+ // supps
+ $('supps').innerHTML=S.supps.map(s=>`<button class="supp ${d.s[s.id]?'on':''}" data-s="${s.id}" aria-pressed="${!!d.s[s.id]}">${pill}${esc(s.t)}<div class="mute" style="color:inherit;opacity:.75">${d.s[s.id]?'vzato '+d.s[s.id]:'klepni'}</div></button>`).join('');
+ // sugar
+ const sd=Math.max(0,daysBetween(S.sugar,T())),next=[7,14,30,60,100,365].find(n=>n>sd)||sd+100;
+ $('sugN').innerHTML=`${sd}<small>${sd===1?'den':sd>=2&&sd<=4?'dny':'dní'} bez cukru</small>`;
+ $('sugL').textContent=`Další medaile za ${next-sd} ${next-sd===1?'den':next-sd<5?'dny':'dní'} (${next} dní)`;
+ $('sugS').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<sd%7||(sd>0&&sd%7===0)?'on':''}"></i>`).join('');
+ // deadlines
+ const dls=[...S.dls].sort((a,b)=>a.d.localeCompare(b.d));
+ const dlRow=x=>{const n=daysBetween(T(),x.d);return `<div class="dl"><span>${esc(x.n)}<br><span class="mute">${parse(x.d).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}</span></span><span class="${n<=5?'soon':''}">${n<0?'po termínu':n===0?'dnes!':n===1?'zítra':'za '+n+' dní'}</span><div class="bar"><i style="width:${Math.max(4,Math.min(100,100-n*3))}%"></i></div></div>`};
+ $('dlMini').innerHTML=dls.filter(x=>daysBetween(T(),x.d)>=0).slice(0,3).map(dlRow).join('')||'<p class="mute">Žádné termíny. Užívej si to.</p>';
+ $('dls').innerHTML=dls.map(x=>dlRow(x).replace('</div></div>',`</div><button class="pill" data-dd="${x.id}" style="grid-column:1/-1;justify-self:start;min-height:36px">Hotovo / smazat</button></div>`)).join('')||'<p class="mute">Zatím žádné termíny.</p>';
+ // week
+ const wd=(now.getDay()+6)%7;
+ $('week').innerHTML=['Pondělí','Úterý','Středa','Čtvrtek','Pátek'].map((n,i)=>`<div class="day ${i===wd?'today':''}"><h3>${n}${i===wd?' · dnes':''}</h3>${S.classes.filter(c=>c.d===i).sort((a,b)=>a.t.localeCompare(b.t)).map(c=>`<div class="cls"><span class="mute">${esc(c.t)}${c.r?' · '+esc(c.r):''}</span><b>${esc(c.n)}</b><button class="x" data-dc="${c.id}" aria-label="Smazat hodinu">✕</button></div>`).join('')||'<p class="mute">Volno</p>'}</div>`).join('');
+ // notes
+ $('tabs').innerHTML=['Vše',...S.cats].map(c=>`<button data-tab="${esc(c)}" class="${c===tab?'on':''}">${esc(c)} <span style="opacity:.6">${c==='Vše'?S.notes.filter(n=>!n.done).length:S.notes.filter(n=>n.c===c&&!n.done).length}</span></button>`).join('');
+ const ns=S.notes.filter(n=>tab==='Vše'||n.c===tab).sort((a,b)=>(a.done?1:0)-(b.done?1:0));
+ $('notes').innerHTML=ns.map(n=>`<li class="${n.done?'done':''}"><button class="box ${n.done?'on':''}" data-n="${n.id}" aria-label="Hotovo"></button><span class="t">${esc(n.t)}${tab==='Vše'?` <span class="mute">· ${esc(n.c)}</span>`:''}</span><button class="x" data-dn="${n.id}" aria-label="Smazat">✕</button></li>`).join('')||'<li class="mute">Tady zatím nic není.</li>';
+ // goals
+ $('goals').innerHTML=S.goals.map(g=>`<div class="goal"><div class="row"><span>${esc(g.t)}</span><span class="row"><button class="pill" data-g="${g.id}" data-v="-10" aria-label="Ubrat">−</button><b style="width:48px;text-align:center">${g.p} %</b><button class="pill w" data-g="${g.id}" data-v="10" aria-label="Přidat">+</button><button class="x pill" data-dg="${g.id}" aria-label="Smazat cíl">✕</button></span></div><div class="bar"><i style="width:${g.p}%"></i></div></div>`).join('');
+ $('goalAvg').textContent=S.goals.length?'celkem '+Math.round(S.goals.reduce((a,g)=>a+g.p,0)/S.goals.length)+' %':'';
+}
+
+/* events */
+$('sleep').addEventListener('input',ch(e=>{day().sleep=+e.target.value}));
+$('st1').onclick=ch(()=>day().steps+=1000);
+$('st5').onclick=ch(()=>day().steps+=500);
+$('st0').onclick=ch(()=>day().steps=0);
+$('w1').onclick=ch(()=>day().water++);
+$('wu').onclick=ch(()=>{const d=day();d.water=Math.max(0,d.water-1)});
+$('sugR').onclick=ch(()=>S.sugar=T());
+const form=(id,inp,f)=>$(id).addEventListener('submit',e=>{e.preventDefault();const v=$(inp).value.trim();if(!v)return;f(v);$(inp).value='';save();render()});
+form('habF','habI',t=>S.habits.push({id:uid(),t}));
+form('supF','supI',t=>S.supps.push({id:uid(),t}));
+form('noteF','noteI',t=>S.notes.unshift({id:uid(),c:tab==='Vše'?S.cats[0]:tab,t}));
+form('goalF','goalI',t=>S.goals.push({id:uid(),t,p:0}));
+form('dlF','dlN',n=>S.dls.push({id:uid(),n,d:$('dlD').value||plus(7)}));
+form('clsF','clsN',n=>{S.classes.push({id:uid(),d:+$('clsD').value,t:$('clsT').value||'08:00',n,r:$('clsR').value.trim()});$('clsR').value=''});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const D=b.dataset,d=day();let hit=true;
+ if(D.m!=null)d.mood=d.mood===+D.m?null:+D.m;
+ else if(D.h)d.h[D.h]=!d.h[D.h];
+ else if(D.dh)S.habits=S.habits.filter(x=>x.id!==D.dh);
+ else if(D.s)d.s[D.s]=d.s[D.s]?0:new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
+ else if(D.dd)S.dls=S.dls.filter(x=>x.id!==D.dd);
+ else if(D.dc)S.classes=S.classes.filter(x=>x.id!==D.dc);
+ else if(D.tab){tab=D.tab;render();return}
+ else if(D.n){const n=S.notes.find(x=>x.id===D.n);n.done=!n.done}
+ else if(D.dn)S.notes=S.notes.filter(x=>x.id!==D.dn);
+ else if(D.g){const g=S.goals.find(x=>x.id===D.g);g.p=Math.max(0,Math.min(100,g.p+ +D.v))}
+ else if(D.dg)S.goals=S.goals.filter(x=>x.id!==D.dg);
+ else hit=false;
+ if(hit){save();render()}
+});
+
+route();render();
+setInterval(()=>{if($('date').textContent!==new Date().toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))render()},60000);
+
+/* cloud sync (Supabase) */
+const CFG=window.PLANNER_CONFIG||{};let sb=null,me=null;
+const st=$('syncSt');
+const setSt=t=>{st.textContent=t};
+function stamp(){S.ts=Date.now()}
+async function pull(){
+ if(!sb||!me)return;
+ const{data,error}=await sb.from('planner').select('data').eq('user_id',me.id).maybeSingle();
+ if(error){setSt('Chyba synchronizace');return}
+ const R=data?.data;
+ if(R&&(S.sample||(R.ts||0)>(S.ts||0))){S=R;try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()}
+ else if(!S.sample)await push();
+ canSave=true;setSt('Synchronizováno: '+me.email);
+}
+async function push(){
+ if(!sb||!me)return;
+ const{error}=await sb.from('planner').upsert({user_id:me.id,data:S,updated_at:new Date().toISOString()});
+ setSt(error?'Neuloženo do cloudu – zkusím znovu':'Synchronizováno: '+me.email);
+}
+cloud=()=>{stamp();if(sb&&me&&canSave){clearTimeout(saveT);saveT=setTimeout(push,700)}};
+const dlg=$('dlg');
+$('syncB').onclick=()=>{$('loggedIn').hidden=!me;$('loginF').hidden=!!me;$('dlgMsg').textContent=sb?'':'Synchronizace zatím není nastavená (soubor config.js). Data se ukládají jen v tomto prohlížeči.';dlg.showModal()};
+$('dlgX').onclick=()=>dlg.close();
+$('loginF').addEventListener('submit',async e=>{
+ e.preventDefault();if(!sb)return;
+ const email=$('email').value.trim();if(!email)return;
+ const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+ $('dlgMsg').textContent=error?'Nepovedlo se: '+error.message:'Hotovo! Otevři e-mail a klikni na odkaz pro přihlášení.';
+});
+$('logout').onclick=async()=>{await sb?.auth.signOut();dlg.close()};
+if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase){
+ sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);setSt('Nepřihlášeno – ukládá se jen sem');
+ sb.auth.onAuthStateChange((ev,session)=>{
+  const u=session?.user||null;if(u?.id===me?.id)return;me=u;canSave=false;
+  $('who').textContent=me?me.email:'';
+  if(me)pull();else setSt('Nepřihlášeno – ukládá se jen sem');
+ });
+ addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+}else setSt('Ukládá se jen v tomto prohlížeči');
+
+/* offline */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
