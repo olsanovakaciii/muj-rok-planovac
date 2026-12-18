@@ -17,7 +17,9 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
   - Ukládá se do `localStorage` (klíč `planovac`) + volitelně do Supabase.
   - Vzhled: sytě růžové „skleněné“ karty, font Outfit, tmavý vzhled vždy.
 - `cloud.js` – společné přihlášení (e-mail + heslo, registrace, zapomenuté heslo) a synchronizace pro obě části. `Cloud.init({table,get,set,status})`.
-- `studium/` – studijní portál (světlý papírový vzhled, Fraunces + Outfit). `app.js` logika, `data/` obsah předmětů převzatý z artefaktu „Moje studium PF“ (data-rp.js, data-mudn.js, data-extra.js; data-pribehy.js a data-cisla.js zatím nepoužité).
+- `studium/` – studijní portál (světlý papírový vzhled, Fraunces + Outfit). `app.js` logika, `data/` obsah předmětů převzatý z artefaktu „Moje studium PF“ (data-rp.js, data-mudn.js, data-extra.js, data-pribehy.js, data-cisla.js) a `img/` (portréty, mapy ze slidů). `hry.js` = procvičování (#h/<předmět>/<hra>): kvíz, spojovačky, časová osa, lidé, mapy v čase, příběhy s předčítáním, čísla předpisů, citace, poslech, cvičné zkoušky s časomírou.
+  - `P.passed[id]` = předmět splněn (zmizí z plánu a kalendáře); „Příprava na další termín“ zruší splnění a nechá zadat nové datum.
+  - Bez linkovaného pozadí (majitelku rozptyluje).
   - Stav `P` v localStorage `studium` + tabulka `studium`. Do `P.sum` ukládá souhrn (zkoušky, dnešní plán, plán na 3 týdny), který čte plánovač (Přehled + kalendář).
   - Plán: zbylé úkoly (`planOrder` / `fixedPlan`) se rovnoměrně rozpočítají do dnů před zkouškou; termín jde přepsat (`P.exam`).
 - `config.js` – `supabaseUrl` a `supabaseKey` (anon/publishable – veřejné). Prázdné = jen lokální ukládání.
@@ -29,5 +31,5 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 - [x] Supabase: projekt `muj-rok-planovac` (ref `agublaqheqnttosqcuvc`, Frankfurt), tabulka z `supabase.sql`, `config.js` vyplněn.
 - [ ] Supabase: v Authentication → URL Configuration nastavit Site URL + Redirect URL na adresu Pages (musí udělat majitelka v dashboardu).
 - [x] Portál krok 1: předměty, odpočet, plán dne, úkol s kvízem, časovač, kartičky, Jsem ztracená, vlastní předměty.
-- [ ] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
+- [x] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
 - [ ] Nahradit ukázková data skutečnými předměty, termíny a cíli majitelky (až je pošle).

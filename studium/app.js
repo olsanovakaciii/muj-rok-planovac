@@ -14,7 +14,7 @@ const dny = n => n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní';
 const fmtD = s => parse(s).toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
 
 /* ---------- stav ---------- */
-let P = { done: {}, exam: {}, own: [], cards: {}, checks: {}, open: {} };
+let P = { done: {}, exam: {}, own: [], cards: {}, checks: {}, open: {}, passed: {} };
 try { const l = localStorage.getItem('studium'); if (l) P = Object.assign(P, JSON.parse(l)); } catch (e) {}
 function save() {
   P.sum = summary();
@@ -45,11 +45,14 @@ function order(s) {
 }
 const key = (s, id) => s.id + ':' + id;
 const isDone = (s, id) => !!P.done[key(s, id)];
+const passed = s => (P.passed || (P.passed = {}))[s.id];
 
 /* Plán: zbylé úkoly se rozpočítají rovnoměrně do dnů před zkouškou. Den zkoušky = ranní opakování. */
 function plan(s) {
   if (!s.exam || !s.built) return { days: {}, left: 0, all: 0 };
-  const t = T(), ex = s.exam.slice(0, 10), d = between(t, ex), M = items(s);
+  const t = T();
+  if (passed(s)) { const o = order(s); return { days: {}, left: o.filter(id => !isDone(s, id)).length, all: o.length, past: true }; }
+  const ex = s.exam.slice(0, 10), d = between(t, ex), M = items(s);
   const ord = order(s).filter(id => M[id]);
   const doneToday = ord.filter(id => P.done[key(s, id)] === t);
   const rest = ord.filter(id => !isDone(s, id));
@@ -76,7 +79,7 @@ function nextUp() { return todayList().find(x => !isDone(x.s, x.it.id)); }
 function summary() {
   const t = T(), exams = [], pl = {}, today = [];
   subjects().forEach(s => {
-    if (s.exam) exams.push({ n: s.name, d: s.exam, kind: s.kind || 'zkouška' });
+    if (s.exam && !passed(s)) exams.push({ n: s.name, d: s.exam, kind: s.kind || 'zkouška' });
     if (!s.built) return;
     const M = items(s), p = plan(s);
     Object.entries(p.days).forEach(([d, ids]) => {
@@ -123,8 +126,10 @@ const app = $('app');
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'dnes';
   const [r, a, b] = h.split('/');
-  document.querySelectorAll('.tabs a').forEach(x => x.classList.toggle('on', x.dataset.r === (r === 'p' || r === 'u' ? 'predmety' : r === 'k' ? 'karticky' : r)));
-  if (r === 'p' && subj(a)) viewSubj(subj(a));
+  document.querySelectorAll('.tabs a').forEach(x => x.classList.toggle('on', x.dataset.r === (r === 'p' || r === 'u' ? 'predmety' : r === 'k' || r === 'h' ? 'karticky' : r)));
+  window.Hry && Hry.stop();
+  if (r === 'h' && window.Hry && Hry.route(a, b, h.split('/')[3])) {}
+  else if (r === 'p' && subj(a)) viewSubj(subj(a));
   else if (r === 'u' && subj(a)) viewItem(subj(a), b);
   else if (r === 'predmety') viewSubjects();
   else if (r === 'karticky') viewDecks();
@@ -135,13 +140,14 @@ function route() {
 addEventListener('hashchange', route);
 
 function countdown(s) {
+  if (passed(s)) return '<span class="tag done">Splněno ✓</span>';
   if (!s.exam) return '<span class="mute">Termín zatím není</span>';
   const n = between(T(), s.exam);
-  return n < 0 ? '<span class="mute">Proběhlo – nastav nový termín</span>' : n === 0 ? '<b>Dnes!</b>' : `<b>za ${n} ${dny(n)}</b>`;
+  return n < 0 ? '<span class="mute">Proběhlo – otevři a označ, jak to dopadlo</span>' : n === 0 ? '<b>Dnes!</b>' : `<b>za ${n} ${dny(n)}</b>`;
 }
 function subjCard(s) {
   const p = plan(s), pc = p.all ? Math.round((p.all - p.left) / p.all * 100) : 0;
-  return `<a class="card tab" style="--c:${col(s)};display:block;color:inherit;text-decoration:none" href="#p/${s.id}">
+  return `<a class="card tab ${passed(s) ? 'passed' : ''}" style="--c:${col(s)};display:block;color:inherit;text-decoration:none" href="#p/${s.id}">
     <span class="tag c" style="--c:${col(s)}">${esc(s.kind || 'zkouška')}</span>
     <h2 style="margin-top:8px">${esc(s.name)}</h2>
     <p style="margin:0 0 10px">${s.exam ? fmtD(s.exam) + ' · ' : ''}${countdown(s)}</p>
@@ -166,7 +172,7 @@ function viewToday() {
    <div class="card" style="grid-column:1/-1"><h2>Dnešní plán</h2>
     ${L.length ? '<ul class="list">' + L.map(x => itemRow(x.s, x.it)).join('') + '</ul>' : '<p class="mute">Žádný předmět nemá zkoušku v budoucnu. V části <a href="#predmety">Předměty</a> si nastav termíny a plán se sám rozpočítá do dnů.</p>'}
    </div>
-   ${subjects().map(subjCard).join('')}
+   ${[...subjects()].sort((a, b) => !!passed(a) - !!passed(b)).map(subjCard).join('')}
   </div>`;
 }
 
@@ -196,18 +202,23 @@ function viewSubj(s) {
   <p class="sub">${s.exam ? fmtD(s.exam) + (s.exam.length > 10 ? ' v ' + s.exam.slice(11, 16) : '') + ' · ' : ''}${countdown(s)}</p>
   <div class="grid">
    <div class="card"><h2>Termín</h2>
-    <form class="aform" id="exF"><input class="f" type="datetime-local" id="exD" value="${esc((s.exam || '').slice(0, 16))}" aria-label="Datum a čas zkoušky">
+    ${passed(s) ? `<p><span class="tag done">Splněno ✓</span> <span class="mute">${fmtD(passed(s))}</span></p>` : `<div class="row" style="margin-bottom:10px"><button type="button" class="abtn" id="pass">✓ Předmět splněn</button><button type="button" class="abtn ghost" id="again">Příprava na další termín</button></div>`}
+    ${passed(s) ? `<div class="row"><button type="button" class="abtn ghost" id="again">Příprava na další termín</button></div>` : ''}
+    <p class="hint" id="againH" hidden>Zadej datum dalšího termínu a ulož. Plán učení se znovu rozpočítá do dnů.</p>
+    <form class="aform" id="exF" ${passed(s) ? 'hidden' : ''}><input class="f" type="datetime-local" id="exD" value="${esc((s.exam || '').slice(0, 16))}" aria-label="Datum a čas zkoušky">
     <div class="row"><button class="abtn">Uložit termín</button>${s.built && P.exam[s.id] ? '<button type="button" class="abtn ghost" id="exR">Původní</button>' : ''}${!s.built ? '<button type="button" class="abtn ghost" id="ownDel">Smazat předmět</button>' : ''}</div></form>
     ${s.pass ? `<p class="mute">${esc(s.pass)}</p>` : ''}
    </div>
    ${s.built ? `<div class="card"><h2>Plán na další dny</h2>${nextDays.length ? '<ul class="list">' + nextDays.map(([d, ids]) => `<li><b style="flex:1;font-weight:500">${d === t ? 'Dnes' : fmtD(d)}</b><span class="mute">${ids.length} úkolů · ${ids.reduce((a, id) => a + (M[id]?.min || 0), 0)} min</span></li>`).join('') + '</ul>' : '<p class="mute">Zkouška už proběhla. Nastav nový termín a plán se znovu rozpočítá.</p>'}
-     <div class="row" style="margin-top:10px"><a class="btn s" href="#k/${s.id}">Kartičky</a></div></div>` : ''}
+     <div class="row" style="margin-top:10px"><a class="btn p s" href="#h/${s.id}">Procvičit</a><a class="btn s" href="#k/${s.id}">Kartičky</a></div></div>` : ''}
    ${s.links?.length ? `<div class="card"><h2>Materiály</h2><ul class="list">${s.links.map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b></a></li>`).join('')}</ul>${s.material ? `<p class="mute">Učíš se z: ${esc(s.material)}</p>` : ''}</div>` : ''}
   </div>
   ${chs ? `<div class="card" style="margin-top:16px"><h2>Kapitoly</h2>${chs}</div>` : ''}
   ${exs ? `<div class="card" style="margin-top:16px"><h2>Cvičné ${s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'}</h2><ul class="list">${exs}</ul></div>` : ''}
   ${checks ? `<div class="card" style="margin-top:16px"><h2>Než půjdeš ke zkoušce</h2><ul class="list">${checks}</ul></div>` : ''}`;
-  $('exF').onsubmit = e => { e.preventDefault(); const v = $('exD').value; if (!v) return; if (s.built) P.exam[s.id] = v; else P.own.find(o => o.id === s.id).exam = v; save(); route(); };
+  if ($('pass')) $('pass').onclick = () => { P.passed[s.id] = T(); save(); route(); };
+  $('again').onclick = () => { delete P.passed[s.id]; $('exF').hidden = false; $('againH').hidden = false; $('exD').focus(); try { $('exD').showPicker(); } catch (e) {} };
+  $('exF').onsubmit = e => { e.preventDefault(); const v = $('exD').value; if (!v) return; delete P.passed[s.id]; if (s.built) P.exam[s.id] = v; else P.own.find(o => o.id === s.id).exam = v; save(); route(); };
   if ($('exR')) $('exR').onclick = () => { delete P.exam[s.id]; save(); route(); };
   if ($('ownDel')) $('ownDel').onclick = () => { if (confirm('Smazat předmět ' + s.name + '?')) { P.own = P.own.filter(o => o.id !== s.id); save(); location.hash = '#predmety'; } };
 }
@@ -246,9 +257,10 @@ function deck(s) {
 }
 function viewDecks() {
   const S = subjects().filter(s => deck(s).length);
-  app.innerHTML = `<h1>Kartičky</h1><p class="sub">Otoč kartičku, řekni odpověď a poctivě označ, jestli ji umíš.</p>
-  <div class="grid">${S.map(s => { const D = deck(s), k = D.filter(x => (P.cards[s.id]?.[x.k] || 0) >= 2).length;
-    return `<a class="card tab" style="--c:${col(s)};display:block;color:inherit;text-decoration:none" href="#k/${s.id}"><h2>${esc(s.name)}</h2><div class="bar" style="--c:${col(s)}"><i style="width:${Math.round(k / D.length * 100)}%"></i></div><p class="mute">Umíš ${k} z ${D.length}</p></a>`; }).join('')}</div>`;
+  app.innerHTML = `<h1>Procvičit</h1><p class="sub">Kvízy, kartičky, spojovačky, mapy, příběhy a cvičné zkoušky. Vyber předmět.</p>
+  <div class="grid">${S.map(s => { const D = deck(s), k = D.filter(x => (P.cards[s.id]?.[x.k] || 0) >= 2).length, A = window.Hry ? Hry.acts(s) : [];
+    return `<div class="card tab" style="--c:${col(s)}"><h2>${esc(s.name)}</h2><p class="mute" style="margin:0 0 8px">Kartičky: umíš ${k} z ${D.length}</p><div class="bar" style="--c:${col(s)}"><i style="width:${Math.round(k / D.length * 100)}%"></i></div>
+      <div class="row" style="margin-top:12px">${A.map(([g, t]) => `<a class="btn s" href="${g === 'karticky' ? '#k/' + s.id : '#h/' + s.id + '/' + g}">${t}</a>`).join('')}</div></div>`; }).join('')}</div>`;
 }
 let CARD = null;
 function viewCards(s) {
@@ -256,7 +268,7 @@ function viewCards(s) {
   const todo = D.filter(x => (L[x.k] || 0) < 2).sort((a, b) => (L[a.k] || 0) - (L[b.k] || 0));
   if (!CARD || CARD.s !== s.id || !todo.find(x => x.k === CARD.k)) CARD = todo[0] ? { s: s.id, k: todo[0].k, back: false } : null;
   const c = CARD && D.find(x => x.k === CARD.k);
-  app.innerHTML = `<p><a href="#karticky">← Kartičky</a></p><h1>${esc(s.name)}</h1>
+  app.innerHTML = `<p><a href="#h/${s.id}">← Procvičit: ${esc(s.name)}</a></p><h1>Kartičky</h1>
   <p class="sub">Zbývá ${todo.length} z ${D.length}. Kartička je „umím“, když ji dvakrát za sebou dáš.</p>
   ${c ? `<div class="fc" style="--c:${col(s)}"><p class="mute" style="text-align:center">${esc(c.g)}</p>
     <button class="card ${CARD.back ? 'back' : ''}" id="flip">${CARD.back ? c.b : esc(c.f)}<span class="hint">${CARD.back ? 'odpověď' : 'klepni pro otočení'}</span></button>
@@ -300,9 +312,10 @@ $('lostB').onclick = () => {
 
 /* účet */
 Cloud.init({ table: 'studium', get: () => P, status: t => { $('accL').textContent = /Synchronizováno/.test(t) ? 'Synchronizováno' : 'Účet'; $('accB').title = t; },
-  set: R => { P = Object.assign({ done: {}, exam: {}, own: [], cards: {}, checks: {}, open: {} }, R); try { localStorage.setItem('studium', JSON.stringify(P)); } catch (e) {} route(); } });
+  set: R => { P = Object.assign({ done: {}, exam: {}, own: [], cards: {}, checks: {}, open: {}, passed: {} }, R); try { localStorage.setItem('studium', JSON.stringify(P)); } catch (e) {} route(); } });
 $('accB').onclick = () => Cloud.show();
 
+window.Hry && Hry.init({ app, esc, subj, subjects, items, col, save, timerStart, get P() { return P; } });
 P.sum = summary(); try { localStorage.setItem('studium', JSON.stringify(P)); } catch (e) {}
 route();
 }

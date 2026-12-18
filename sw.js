@@ -1,7 +1,7 @@
 // Offline režim: stránka se uloží do mezipaměti, nové verze se načtou při dalším spuštění.
-const C = 'planovac-v3';
+const C = 'planovac-v4';
 const FILES = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'cloud.js',
-  'studium/', 'studium/index.html', 'studium/app.js', 'studium/style.css', 'studium/data/data-rp.js', 'studium/data/data-mudn.js', 'studium/data/data-extra.js'];
+  'studium/', 'studium/index.html', 'studium/app.js', 'studium/style.css', 'studium/data/data-rp.js', 'studium/data/data-mudn.js', 'studium/data/data-extra.js', 'studium/data/data-pribehy.js', 'studium/data/data-cisla.js', 'studium/hry.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
