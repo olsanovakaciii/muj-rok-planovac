@@ -40,7 +40,7 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 - [x] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
 - [x] Předměty a termíny zkoušek doplněny (ukázkový rozvrh a termíny v plánovači odstraněny).
 - [ ] Asistent: majitelka musí vytvořit API klíč (console.anthropic.com, nabít kredit) a vložit ho v Supabase → Edge Functions → Secrets jako `ANTHROPIC_API_KEY`.
-- [ ] Rozvrh LS: Bartoň (MZP1) učí jen v pátek → koliduje s přáním volného pátku, čeká na rozhodnutí.
+- Rozvrh LS: majitelka chce **vždy volný pátek**. Bartoň (MZP1) učí seminář jen v pátek → zatím vyřazen; kdyby přidal jiný termín, doplnit do `STAG27`. Výběr se ukládá tlačítkem Uložit (`S.sem2.saved`), nové varianty nikdy nepřepíšou výběr samy.
 - [ ] Legal English: sylabus + termín (`SUBJ_LE` v data-osp.js zatím prázdný).
 - [ ] Materiály k TP, ÚVP, OSP (pak zapnout plán).
 - [x] Akce LS 2026/27 ze STAGu + varianty rozvrhu (MPDSP, MÚZOS, MZP1 zatím jen zkratky – doplnit plné názvy a kredity).
