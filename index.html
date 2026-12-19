@@ -574,7 +574,8 @@ const guessCat=t=>{for(const[r,i]of GUESS)if(r.test(t))return SHOPC[i];return 'O
 const MEALK=[['sn','Snídaně'],['s1','Svačina'],['ob','Oběd'],['s2','Svačina'],['ve','Večeře']];
 const TY={P:'Přednáška',S:'Seminář',C:'Cvičení'},DNY=['Po','Út','St','Čt','Pá'],DNYL=['Pondělí','Úterý','Středa','Čtvrtek','Pátek'];
 let km=null,kd=null,jw=0;
-function fix(){S.events=S.events||[];S.shop=S.shop||[];S.shopHist=S.shopHist||[];S.meals=S.meals||{};S.sem2=S.sem2||{name:'Letní semestr 2027',subj:[]};if(!S.sem2.stag27&&!S.sem2.subj.length)s2Stag();if(!S.sem2.pa){S.sem2.pa=1;S.sem2.pref=Object.assign(S.sem2.pref||{},{free:4});S.sem2.needGen=1}}
+function fix(){S.events=S.events||[];S.shop=S.shop||[];S.shopHist=S.shopHist||[];S.meals=S.meals||{};S.sem2=S.sem2||{name:'Letní semestr 2027',subj:[]};if(!S.sem2.stag27&&!S.sem2.subj.length)s2Stag();if(!S.sem2.pb){S.sem2.pb=1;const P=S.sem2.pref=S.sem2.pref||{free:4,early:false,late:false};P.t=Object.assign(P.t||{},{'MŘP2':['Bubelová'],'MÚZOS':['Kokeš'],'MZP1':['Bartoň'],'MOSP2':['Melzer','Vítová','Grepl'],'MAJ2':['Valentová']});S.sem2.needGen=1}
+if(!S.sem2.pa){S.sem2.pa=1;S.sem2.pref=Object.assign(S.sem2.pref||{},{free:4});S.sem2.needGen=1}}
 // STAG – letní semestr 2026/27 (z fotek). [typ, den 0-4, od, do, týden ''/L/S, místnost, vyučující]
 const STAG27=[
  ['MTP2','Teorie práva 2',[['P',0,'08:00','09:30','','LBAUL','Osina']]],
@@ -618,17 +619,19 @@ function s2Met(L){// L = zvolené akce
  return{gaps,days,ends,starts,early:sem.filter(o=>o.t<'09:00').reduce((a,o)=>a+w(o),0),late:sem.filter(o=>o.e>'16:30').reduce((a,o)=>a+w(o),0),free:busy.map((b,d)=>b?-1:d).filter(d=>d>=0)}}
 function s2Gen(){const Z=S.sem2,P=Z.pref=Z.pref||{free:4,early:false,late:false};
  const TT=P.t=P.t||{},okT=(sb,o)=>{const w=TT[sb.k||sb.id];return !w||!w.length||o.ty==='P'||w.includes(o.w)};
- const G=[];Z.subj.forEach(sb=>Object.keys(TY).forEach(ty=>{let os=sb.opts.filter(o=>o.ty===ty);if(!os.length)return;const f=os.filter(o=>okT(sb,o));if(f.length)os=f;const m={};os.forEach(o=>{const k=[o.d,o.t,o.e,o.p||'',/rodil/.test(o.w||'')].join();(m[k]=m[k]||[]).push(o)});G.push({sb,ty,sl:Object.values(m)})}));
+ const G=[];Z.subj.forEach(sb=>Object.keys(TY).forEach(ty=>{let os=sb.opts.filter(o=>o.ty===ty);if(!os.length)return;const f=os.filter(o=>okT(sb,o));if(f.length)os=f;const m={};os.forEach(o=>{const k=[o.d,o.t,o.e,o.p||'',/rodil/.test(o.w||''),(TT[sb.k||sb.id]||[]).length>1?o.w:''].join();(m[k]=m[k]||[]).push(o)});G.push({sb,ty,sl:Object.values(m)})}));
  G.sort((a,b)=>a.sl.length-b.sl.length);
  const own=P.free>=0||P.early||P.late,C=[['Podle tvých přání',m=>!own||(P.free>=0&&!m.free.includes(P.free))||(P.early&&m.early)||(P.late&&m.late)?null:[m.gaps+m.days*60]],
   ['Nejméně oken',m=>[m.gaps,m.days,m.early+m.late]],['Nejméně dní ve škole',m=>[m.days,m.gaps,m.early]],
   ['Bez ranních 8:00',m=>[m.early,m.gaps,m.days]],['Bez večerních seminářů',m=>[m.late,m.gaps,m.days]],
   ...[0,1,2,3,4].map(d=>['Volno '+['v pondělí','v úterý','ve středu','ve čtvrtek','v pátek'][d],m=>m.free.includes(d)?[m.gaps,m.days,m.early]:null]),
   ['Angličtina s rodilým mluvčím',(m,L)=>L.some(o=>/rodil/.test(o.w||''))?[m.gaps+m.days*60]:null],
-  ['Vyvážená',m=>[m.gaps/60+m.days+m.early*.7+m.late*.7]]];
+  ['Vyvážená',m=>[m.gaps/60+m.days+m.early*.7+m.late*.7]],
+  ...Z.subj.flatMap(sb=>{const w=TT[sb.k||sb.id];return w&&w.length>1?w.map(t=>[(sb.k||sb.n)+' s vyučující '+t,(m,L)=>L.some(o=>o.w===t&&sb.opts.includes(o))?[m.gaps+m.days*60,m.early+m.late]:null]):[]})];
  const best=C.map(()=>null),cur=[],cmp=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]<b[i]-1e-9)return-1;if(a[i]>b[i]+1e-9)return 1}return 0};
- (function rec(i){if(i===G.length){const L=cur.map(x=>x.o),m=s2Met(L);if(P.free>=0&&!m.free.includes(P.free))return;C.forEach(([,f],j)=>{const s=f(m,L);if(!s)return;const B=best[j]=best[j]||[];if(B.length>=5&&cmp(s,B[4].s)>=0)return;const key=cur.map(x=>x.o.id).sort().join();if(B.some(b=>b.key===key))return;B.push({s,m,key,c:cur.slice()});B.sort((a,b)=>cmp(a.s,b.s));B.length=Math.min(B.length,5)});return}
+ const run=strict=>(function rec(i){if(i===G.length){const L=cur.map(x=>x.o),m=s2Met(L);if(strict&&P.free>=0&&!m.free.includes(P.free))return;C.forEach(([,f],j)=>{const s=f(m,L);if(!s)return;const B=best[j]=best[j]||[];if(B.length>=5&&cmp(s,B[4].s)>=0)return;const key=cur.map(x=>x.o.id).sort().join();if(B.some(b=>b.key===key))return;B.push({s,m,key,c:cur.slice()});B.sort((a,b)=>cmp(a.s,b.s));B.length=Math.min(B.length,5)});return}
   for(const sl of G[i].sl){const o=sl[0];if(cur.some(c=>clash(c.o,o)))continue;cur.push({g:G[i],o});rec(i+1);cur.pop()}})(0);
+ run(1);Z.noFree=0;if(P.free>=0&&!best.some(b=>b&&b.length)){run(0);Z.noFree=1}
  const V=[],R=[];[0,1,2,3,4].forEach(r=>best.forEach((B,j)=>B&&B[r]&&R.push([B[r],j,r])));
  R.forEach(([b,j,r])=>{const key=b.key,ex=V.find(v=>v.key===key);if(ex){if(!r&&ex.name.split(' · ').length<2)ex.name+=' · '+C[j][0].toLowerCase();return}if(V.length>=12)return;
   const pick={};b.c.forEach(({g,o})=>{(pick[g.sb.id]=pick[g.sb.id]||{})[g.ty]=o.id});
@@ -638,7 +641,7 @@ function s2Gen(){const Z=S.sem2,P=Z.pref=Z.pref||{free:4,early:false,late:false}
   const dup=V.find(v=>v.tch===tch&&v.desc===desc);if(dup){if(!r&&dup.name.split(' · ').length<2)dup.name+=' · '+C[j][0].toLowerCase();return}
   V.push({key,name:C[j][0]+(r?' – další možnost':''),tch,pick,desc})});
  
- Z.vars=V;Z.cur=-1;Z.noOwn=own&&!best[0];delete Z.needGen}
+ Z.vars=V;Z.cur=-1;Z.noOwn=own&&!Z.noFree&&!(best[0]&&best[0].length);delete Z.needGen}
 function s2Apply(i){const Z=S.sem2,v=Z.vars[i];if(!v)return;Z.cur=i;
  Z.subj.forEach(sb=>{const p=v.pick[sb.id];if(!p)return;sb.pick=sb.pick||{};Object.entries(p).forEach(([ty,oid])=>{const o=sb.opts.find(x=>x.id===oid),c=sb.opts.find(x=>x.id===sb.pick[ty]);
   const w=((Z.pref||{}).t||{})[sb.k||sb.id];if(!(c&&o&&(!w||!w.length||w.includes(c.w))&&c.d===o.d&&c.t===o.t&&c.e===o.e&&(c.p||'')===(o.p||'')&&/rodil/.test(c.w||'')===/rodil/.test(o.w||'')))sb.pick[ty]=oid})})}
@@ -677,7 +680,7 @@ function renderExtra(){
  $('s2Var').innerHTML=Z.subj.length?`<h3 style="margin:10px 0 6px">Varianty rozvrhu</h3><p class="mute" style="margin:0 0 8px">Klepni na variantu a rozvrh dole se přepne. Semináře po týdnech: ½ dne = ten den jen každý druhý týden. Dole u předmětu si můžeš zaklikat vyučující, které chceš – varianty se pak vymyslí jen s nimi.</p>
  <div class="chips" style="margin-bottom:8px;align-items:center"><span class="mute">Chci volno:</span>${['nic','Po','Út','St','Čt','Pá'].map((n,i)=>`<button data-s2free="${i-1}" class="${PF.free===i-1?'on':''}" aria-pressed="${PF.free===i-1}">${n}</button>`).join('')}</div>
  <div class="chips" style="margin-bottom:8px"><button data-s2pf="early" class="${PF.early?'on':''}" aria-pressed="${!!PF.early}">Nechci semináře v 8:00</button><button data-s2pf="late" class="${PF.late?'on':''}" aria-pressed="${!!PF.late}">Nechci semináře po 16:30</button><button data-s2gen="1">✨ Vymyslet znovu</button></div>
- ${Z.needGen?'<p class="mute">⏳ Vymýšlím varianty…</p>':''}${Z.noOwn?'<p style="color:#b23c0b">S těmihle přáními to bez kolize nejde – zkus jedno z nich vypnout. Tady jsou ostatní možnosti:</p>':''}
+ ${Z.needGen?'<p class="mute">⏳ Vymýšlím varianty…</p>':''}${Z.noFree?`<p style="color:#b23c0b">⚠ S vyučujícími, které sis vybrala, to s volným ${['pondělím','úterým','středou','čtvrtkem','pátkem'][PF.free]} nejde. Níž jsou varianty bez volného dne – nebo u předmětu odklikni někoho, kdo učí ${['v pondělí','v úterý','ve středu','ve čtvrtek','v pátek'][PF.free]}.</p>`:''}${Z.noOwn?'<p style="color:#b23c0b">S těmihle přáními to bez kolize nejde – zkus jedno z nich vypnout. Tady jsou ostatní možnosti:</p>':''}
  ${(Z.vars||[]).map((v,i)=>`<button class="s2v ${Z.cur===i?'on':''}" data-s2v="${i}" aria-pressed="${Z.cur===i}"><b>${Z.cur===i?'✓ ':''}${esc(v.name)}</b><span class="mute">${esc(v.desc)}</span>${v.tch?`<span class="mute">👩‍🏫 ${esc(v.tch)}</span>`:''}</button>`).join('')}`:'';
  if(Z.needGen&&location.hash==='#semestr'&&!s2Busy){s2Busy=1;setTimeout(()=>{s2Gen();if(Z.vars.length)s2Apply(0);s2Busy=0;save();renderExtra()},40)}
  const ch=[];Z.subj.forEach(sb=>Object.entries(sb.pick||{}).forEach(([ty,oid])=>{const o=sb.opts.find(x=>x.id===oid);if(o)ch.push({sb,ty,o})}));
