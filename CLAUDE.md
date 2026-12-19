@@ -23,6 +23,10 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
   - Bez linkovaného pozadí (majitelku rozptyluje).
   - Stav `P` v localStorage `studium` + tabulka `studium`. Do `P.sum` ukládá souhrn (zkoušky, dnešní plán, plán na 3 týdny), který čte plánovač (Přehled + kalendář).
   - Plán: zbylé úkoly (`planOrder` / `fixedPlan`) se rovnoměrně rozpočítají do dnů před zkouškou; termín jde přepsat (`P.exam`).
+- `prefs.js` (kořen, načítá plánovač i portál) – osobní nastavení: profil `P.me` {name, call (oslovení), g: f/m/n → `Prefs.g()` pro rod}, `P.set` (písmo pro dyslexii = preset Lexend + mezery, pokročilé: font/velikost/řádkování/mezery/šířka řádku/pozadí, vysoký kontrast, barvy pro barvoslepé, klidný režim, pohyb, zvuky, vibrace, hlášky, rychlost a hlas předčítání). Tlačítko `.say` přečte nejbližší `[data-read]`. Písma lokálně ve `fonts/`.
+- Portál (2. verze): `#vitej` (založení profilu, 3 kroky), `#domu` (energie 1–5, „Dnes mám málo sil“ = 2 úkoly, vyber si ze dvou, jen 2 minuty, „Příště začni tady“, co tě dnes čeká, razítka), `#rocnik` → `#zimni` (letní zamčený do zkouškového), `#hry` (hlášky postav CHARS, sbírka se odemyká), `#odmeny` (razítka, odznaky BADGES, menu odměn), `#nastaveni`, `#fokus[/předmět/úkol]` (velký kruhový časovač, šum hnědý/déšť/kavárna přes Web Audio, parťák, 💭 parkoviště myšlenek → plánovač je importuje do Poznámek/Nápady). Pauzy: připomínka po `brk` min, pojistka proti hyperfokusu po `hyper` min. Hry navíc: rychlovka, pexeso, kapitola jako video (snímky z `ex`, čtené nahlas). Odškrtnutí překresluje na místě (`rerender`), nahoru skáče jen při navigaci.
+- **Plán učení se nedělá pro předměty `ai: true` (TP, ÚVP, OSP), dokud majitelka nepošle materiály.** Pak doplnit kapitoly z materiálu a `ai` odstranit.
+- **Žádné „Bez cukru“ ani jiné dietní/váhové počítadlo – majitelka nechce toxicitu.**
 - `config.js` – `supabaseUrl` a `supabaseKey` (anon/publishable – veřejné). Prázdné = jen lokální ukládání.
 - `supabase.sql` – tabulka `planner` (user_id, data jsonb, updated_at) s RLS „každý jen svůj řádek“.
 - Synchronizace: přihlášení e-mailem a heslem (cloud.js), novější verze vyhrává podle `ts`.
@@ -34,4 +38,6 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 - [x] Portál krok 1: předměty, odpočet, plán dne, úkol s kvízem, časovač, kartičky, Jsem ztracená, vlastní předměty.
 - [x] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
 - [x] Předměty a termíny zkoušek doplněny (ukázkový rozvrh a termíny v plánovači odstraněny).
+- [ ] Legal English: sylabus + termín (`SUBJ_LE` v data-osp.js zatím prázdný).
+- [ ] Materiály k TP, ÚVP, OSP (pak zapnout plán).
 - [ ] Rozvrh výuky na letní semestr, skutečné cíle a návyky (až je pošle). Sylabus k Úvodu do studia.

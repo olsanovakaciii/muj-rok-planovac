@@ -107,3 +107,6 @@ exams: [
 };
 // Úvod do studia – zatím jen termín (sylabus nemám).
 window.SUBJ_UDS = { id: "uds", name: "Úvod do studia", short: "Úvod do studia", kind: "zkouška", exam: "2027-01-08T10:00", room: "LB–K.11p", chapters: [] };
+
+// Legal English – zatím bez sylabu a termínu (pošle majitelka)
+window.SUBJ_LE = { id: 'le', name: 'Legal English', short: 'Legal English', kind: 'předmět', chapters: [], wait: 'Čekám na sylabus a termín – pošli mi screenshot ze STAGu.' };

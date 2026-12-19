@@ -137,6 +137,12 @@ nav a.portal{border:1px dashed var(--line)}nav a.portal span{margin-left:auto;op
 }
 @media(prefers-reduced-motion:no-preference){.glass rect.w,.bar i,.ring circle.p{transition:all .5s ease}}
 </style>
+<script src="prefs.js"></script>
+<style>
+html[data-theme=hc] body{background:#000!important}html[data-theme=hc] .card,html[data-theme=hc] nav,html[data-theme=hc] dialog{background:#000!important;border:2px solid #fff!important;backdrop-filter:none!important;box-shadow:none!important}
+html[data-theme=hc] .mute,html[data-theme=hc] .sub{color:#fff!important}html[data-theme=hc] a{text-decoration:underline}
+html.calm body{background:#3a1030!important}
+</style>
 </head>
 <body>
 <div class="app">
@@ -150,6 +156,7 @@ nav a.portal{border:1px dashed var(--line)}nav a.portal span{margin-left:auto;op
  <p class="ng">Škola</p>
  <a href="#skola" data-v="skola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Rozvrh a termíny</a>
  <a href="studium/" class="portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Studijní portál<span aria-hidden="true">↗</span></a>
+ <a href="studium/#nastaveni" class="portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Profil a přístupnost<span aria-hidden="true">↗</span></a>
  <button id="syncB">Účet a synchronizace<small id="syncSt"></small></button>
 </nav>
 <main>
@@ -173,7 +180,7 @@ nav a.portal{border:1px dashed var(--line)}nav a.portal span{margin-left:auto;op
     <div id="dlMini"></div>
    </div>
    <div class="card">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Dnes ze studia<a class="r pill" href="studium/#dnes">Portál</a></h2>
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Dnes ze studia<a class="r pill" href="studium/#domu">Portál</a></h2>
     <div id="stToday"></div>
    </div>
    <div class="card">
@@ -236,13 +243,6 @@ nav a.portal{border:1px dashed var(--line)}nav a.portal span{margin-left:auto;op
     <form class="add" id="supF"><input id="supI" placeholder="Např. Vitamín C" aria-label="Nový doplněk"><button class="pill w">Přidat</button></form>
    </div>
 
-   <div class="card">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>Bez cukru</h2>
-    <div class="big" id="sugN"></div>
-    <p class="mute" id="sugL" style="margin:6px 0 0"></p>
-    <div class="streak" id="sugS"></div>
-    <div class="row" style="margin-top:14px"><button class="pill" id="sugR">Začít znovu od dneška</button></div>
-   </div>
 
   </div>
  </section>
@@ -312,7 +312,7 @@ const SAMPLE=()=>({sample:true,days:{},
  cats:['Škola','Osobní','Nápady','Nákup'],
  notes:[{id:'n1',c:'Škola',t:'Napsat vyučujícímu kvůli konzultaci'},{id:'n2',c:'Osobní',t:'Zavolat babičce'},{id:'n3',c:'Nákup',t:'Sešity a zvýrazňovače'},{id:'n4',c:'Nápady',t:'Výlet do Vídně v březnu'}],
  goals:[{id:'g1',t:'Udělat státnice napoprvé',p:20},{id:'g2',t:'Uběhnout půlmaraton',p:35},{id:'g3',t:'Přečíst 24 knih',p:10},{id:'g4',t:'Najít stáž na léto',p:0}],
- sugar:plus(-4),stepGoal:8000,waterGoal:8});
+ stepGoal:8000,waterGoal:8});
 
 let S=SAMPLE(),tab='Škola',cv='tyden',cd=ymd(new Date());
 const cloud=()=>window.Cloud&&Cloud.save();
@@ -322,6 +322,11 @@ try{const l=localStorage.getItem('planovac');if(l)S=JSON.parse(l)}catch(e){}
 const T=()=>ymd(new Date());
 const day=()=>{const k=T();return S.days[k]||(S.days[k]={water:0,steps:0,sleep:7,mood:null,h:{},s:{}})};
 
+function importPark(){
+ const pk=ST?.park||[];S.parkIn=S.parkIn||[];let n=0;
+ pk.forEach(p=>{if(!S.parkIn.includes(p.id)){S.parkIn.push(p.id);S.notes.unshift({id:uid(),c:S.cats.includes('Nápady')?'Nápady':S.cats[0],t:'💭 '+p.t});n++}});
+ S.parkIn=S.parkIn.slice(-200);if(n)save();
+}
 function save(){
  S.sample=false;$('sampleNote').hidden=true;
  const keys=Object.keys(S.days).sort();while(keys.length>60)delete S.days[keys.shift()];
@@ -347,7 +352,7 @@ function route(){
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  const h={prehled:null,dnes:'Můj den',skola:'Rozvrh a termíny',poznamky:'Poznámky',cile:'Cíle 2027'}[v];
  const hr=new Date().getHours();
- $('hello').textContent=h||(hr<10?'Dobré ráno':hr<18?'Ahoj, jak to jde?':'Dobrý večer');
+ const nm=window.Prefs?Prefs.call():'';$('hello').textContent=h||((hr<10?'Dobré ráno':hr<18?'Ahoj':'Dobrý večer')+(nm?', '+nm:'')+(hr>=10&&hr<18?', jak to jde?':''));
 }
 addEventListener('hashchange',route);
 
@@ -386,11 +391,6 @@ function render(){
  $('habN').textContent=S.habits.filter(h=>d.h[h.id]).length+' / '+S.habits.length;
  // supps
  $('supps').innerHTML=S.supps.map(s=>`<button class="supp ${d.s[s.id]?'on':''}" data-s="${s.id}" aria-pressed="${!!d.s[s.id]}">${pill}${esc(s.t)}<div class="mute" style="color:inherit;opacity:.75">${d.s[s.id]?'vzato '+d.s[s.id]:'klepni'}</div></button>`).join('');
- // sugar
- const sd=Math.max(0,daysBetween(S.sugar,T())),next=[7,14,30,60,100,365].find(n=>n>sd)||sd+100;
- $('sugN').innerHTML=`${sd}<small>${sd===1?'den':sd>=2&&sd<=4?'dny':'dní'} bez cukru</small>`;
- $('sugL').textContent=`Další medaile za ${next-sd} ${next-sd===1?'den':next-sd<5?'dny':'dní'} (${next} dní)`;
- $('sugS').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<sd%7||(sd>0&&sd%7===0)?'on':''}"></i>`).join('');
  // deadlines
  const dls=[...S.dls].sort((a,b)=>a.d.localeCompare(b.d));
  const dlRow=x=>{const n=daysBetween(T(),x.d);return `<div class="dl"><span>${esc(x.n)}<br><span class="mute">${parse(x.d).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}</span></span><span class="${n<=5?'soon':''}">${n<0?'po termínu':n===0?'dnes!':n===1?'zítra':'za '+n+' dní'}</span><div class="bar"><i style="width:${Math.max(4,Math.min(100,100-n*3))}%"></i></div></div>`};
@@ -447,8 +447,10 @@ function renderOverview(){
  $('dlMini').innerHTML=items.map(x=>{const n=daysBetween(t,x.d);return `<div class="dl"><span>${esc(x.n)}${x.ex?`<span class="badge">${esc(x.ex)}</span>`:''}<br><span class="mute">${parse(x.d).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}</span></span><span class="${n<=5?'soon':''}">${n===0?'dnes!':n===1?'zítra':'za '+n+' dní'}</span></div>`}).join('')||'<p class="mute">Žádné termíny. Užívej si to.</p>';
  const td=ST?.sum?.today;
  $('stToday').innerHTML=td&&td.length?'<ul class="chk">'+td.map(x=>`<li class="${x.done?'done':''}"><span class="box ${x.done?'on':''}" aria-hidden="true"></span><span class="t">${esc(x.t)}<br><span class="mute">${esc(x.s)} · ${x.min} min</span></span></li>`).join('')+'</ul>':'<p class="mute">'+(ST?'Na dnešek nemáš nic ze studia.':'Otevři studijní portál a nastav si předměty a termíny zkoušek.')+'</p>';
+ const sm=ST?.sum;if(sm&&(sm.streak||sm.en!=null))$('stToday').insertAdjacentHTML('beforeend',`<p class="mute" style="margin:10px 0 0">${sm.streak?'Studijní dny v řadě: <b>'+sm.streak+'</b> 🔥':''}${sm.streak&&sm.en!=null?' · ':''}${sm.en!=null?'Energie: '+'▮'.repeat(sm.en)+'▯'.repeat(5-sm.en)+(sm.low?' (plán zmenšený)':''):''}</p>`);
+ if(!ST?.me)$('stToday').insertAdjacentHTML('afterbegin','<p style="margin:0 0 10px"><a class="pill" href="studium/#vitej">Nastav si profil a čtení →</a></p>');
  const d=day();
- $('dayMini').innerHTML=`<p style="margin:0 0 6px">Návyky: <b>${S.habits.filter(h=>d.h[h.id]).length} / ${S.habits.length}</b></p><p style="margin:0 0 6px">Voda: <b>${d.water} / ${S.waterGoal}</b> · Kroky: <b>${d.steps.toLocaleString('cs-CZ')}</b></p><p class="mute" style="margin:0">${d.mood==null?'Náladu jsi dnes ještě nezapsala.':'Nálada: '+MOODS[d.mood][0].toLowerCase()}</p>`;
+ $('dayMini').innerHTML=`<p style="margin:0 0 6px">Návyky: <b>${S.habits.filter(h=>d.h[h.id]).length} / ${S.habits.length}</b></p><p style="margin:0 0 6px">Voda: <b>${d.water} / ${S.waterGoal}</b> · Kroky: <b>${d.steps.toLocaleString('cs-CZ')}</b></p><p class="mute" style="margin:0">${d.mood==null?'Náladu jsi dnes ještě '+(window.Prefs?Prefs.g('nezapsala','nezapsal','nezapsáno'):'nezapsala')+'.':'Nálada: '+MOODS[d.mood][0].toLowerCase()}</p>`;
 }
 
 /* events */
@@ -458,7 +460,6 @@ $('st5').onclick=ch(()=>day().steps+=500);
 $('st0').onclick=ch(()=>day().steps=0);
 $('w1').onclick=ch(()=>day().water++);
 $('wu').onclick=ch(()=>{const d=day();d.water=Math.max(0,d.water-1)});
-$('sugR').onclick=ch(()=>S.sugar=T());
 const form=(id,inp,f)=>$(id).addEventListener('submit',e=>{e.preventDefault();const v=$(inp).value.trim();if(!v)return;f(v);$(inp).value='';save();render()});
 form('habF','habI',t=>S.habits.push({id:uid(),t}));
 form('supF','supI',t=>S.supps.push({id:uid(),t}));
@@ -486,15 +487,15 @@ document.addEventListener('click',e=>{
  if(hit){save();render()}
 });
 
-route();render();
+delete S.sugar;importPark();route();render();
 setInterval(()=>{if($('date').textContent!==new Date().toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))render()},60000);
 
 /* účet a synchronizace (cloud.js) */
 const setSt=t=>{$('syncSt').textContent=t};
 Cloud.init({table:'planner',get:()=>S,set:R=>{S=R;try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()},status:setSt,
- onLogin:async()=>{const R=await Cloud.peek('studium');if(R&&(!ST||(R.ts||0)>(ST.ts||0))){ST=R;render()}}});
+ onLogin:async()=>{const R=await Cloud.peek('studium');if(R&&(!ST||(R.ts||0)>(ST.ts||0))){ST=R;importPark();render()}}});
 $('syncB').onclick=()=>Cloud.show();
-addEventListener('storage',e=>{if(e.key==='studium'){try{ST=JSON.parse(e.newValue)}catch(x){}render()}});
+addEventListener('storage',e=>{if(e.key==='studium'){try{ST=JSON.parse(e.newValue)}catch(x){}importPark();render()}});
 
 /* offline */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

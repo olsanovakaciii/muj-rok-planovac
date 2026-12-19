@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studium – Můj rok</title>
-<meta name="description" content="Studijní portál propojený s plánovačem Můj rok: předměty s odpočtem do zkoušky, plán učení rozpočítaný do dnů, úkoly s kvízovými otázkami, časovač a kartičky. Světlý papírový vzhled.">
+<meta name="description" content="Studijní portál propojený s plánovačem Můj rok: 1. ročník po semestrech, plán učení, hry a kapitoly jako video, odměny, fokus režim a nastavení pro dyslexii a neurodiverzitu.">
 <meta name="theme-color" content="#f8f2e7">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="../prefs.js"></script>
 </head>
 <body>
 <header class="hdr"><div class="wrap hrow">
- <a href="#dnes" class="logo"><i>§</i>Studium</a>
- <nav class="tabs" aria-label="Sekce"><a href="#dnes" data-r="dnes">Dnes</a><a href="#predmety" data-r="predmety">Předměty</a><a href="#karticky" data-r="karticky">Procvičit</a></nav>
+ <a href="#domu" class="logo"><i>§</i>Studium</a>
+ <nav class="tabs" aria-label="Sekce"><a href="#domu" data-r="domu">Domů</a><a href="#rocnik" data-r="rocnik">1. ročník</a><a href="#hry" data-r="hry">Hry</a><a href="#odmeny" data-r="odmeny">Odměny</a><a href="#nastaveni" data-r="nastaveni" aria-label="Nastavení">⚙️<span class="lbl"> Nastavení</span></a></nav>
  <div class="hbtn">
   <button class="btn lost s" id="lostB">Jsem ztracená</button>
   <button class="btn s" id="accB" aria-label="Účet"><span aria-hidden="true">👤</span><span class="lbl" id="accL">Účet</span></button>
@@ -25,7 +26,9 @@
 <main class="wrap" id="app"><p class="mute">Načítám…</p></main>
 <div class="timer" id="timer" hidden></div>
 <dialog id="dlg"></dialog>
-<dialog id="lost"></dialog>
+<dialog id="mdl"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
 
 <script src="../config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
