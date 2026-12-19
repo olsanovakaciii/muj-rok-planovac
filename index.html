@@ -589,6 +589,7 @@ const MEALK=[['sn','Snídaně'],['s1','Svačina'],['ob','Oběd'],['s2','Svačina
 const TY={P:'Přednáška',S:'Seminář',C:'Cvičení'},DNY=['Po','Út','St','Čt','Pá'],DNYL=['Pondělí','Úterý','Středa','Čtvrtek','Pátek'];
 let km=null,kd=null,jw=0;
 function fix(){S.events=S.events||[];S.shop=S.shop||[];S.shopHist=S.shopHist||[];S.meals=S.meals||{};S.sem2=S.sem2||{name:'Letní semestr 2027',subj:[]};if(!S.sem2.stag27&&!S.sem2.subj.length)s2Stag();if(!S.sem2.pb){S.sem2.pb=1;const P=S.sem2.pref=S.sem2.pref||{free:4,early:false,late:false};P.t=Object.assign(P.t||{},{'MŘP2':['Bubelová'],'MÚZOS':['Kokeš'],'MZP1':['Bartoň'],'MOSP2':['Melzer','Vítová','Grepl'],'MAJ2':['Valentová']});S.sem2.needGen=1}
+if(!S.sem2.pe){S.sem2.pe=1;const P=S.sem2.pref=S.sem2.pref||{free:4};P.free=4;P.spread=true;P.etw=true;P.t=P.t||{};P.t['MOSP2']=['Vítová','Melzer'];S.sem2.needGen=1;S.sem2.applyFirst=1;S.sem2.saveFirst=1}
 if(!S.sem2.pc){S.sem2.pc=1;const P=S.sem2.pref=S.sem2.pref||{free:4,early:false,late:false};P.free=4;if(P.t&&P.t['MZP1'])delete P.t['MZP1'];S.sem2.needGen=1;S.sem2.applyFirst=1}
 if(!S.sem2.pa){S.sem2.pa=1;S.sem2.pref=Object.assign(S.sem2.pref||{},{free:4});S.sem2.needGen=1}}
 // STAG – letní semestr 2026/27 (z fotek). [typ, den 0-4, od, do, týden ''/L/S, místnost, vyučující]
@@ -627,16 +628,18 @@ const PAR={L:'lichý týden',S:'sudý týden'};
 const mn=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
 const clash=(a,b)=>a!==b&&a.d===b.d&&a.t<b.e&&b.t<a.e&&(!a.p||!b.p||a.p===b.p);
 function s2Met(L){// L = zvolené akce
- let gaps=0,days=0,ends=0,starts=0,busy=[0,0,0,0,0];const N=new Map(L.map(o=>[o,[mn(o.t),mn(o.e)]]));
+ let gaps=0,days=0,ends=0,starts=0,span=0,bal=0,busy=[0,0,0,0,0];const N=new Map(L.map(o=>[o,[mn(o.t),mn(o.e)]]));
  ['L','S'].forEach(wt=>{for(let d=0;d<5;d++){const ev=L.filter(o=>o.d===d&&(!o.p||o.p===wt)).map(o=>N.get(o)).sort((a,b)=>a[0]-b[0]);if(!ev.length)continue;days+=.5;busy[d]=1;
-  let end=ev[0][1];starts+=ev[0][0]/2;for(let i=1;i<ev.length;i++){const s=ev[i][0];if(s>end+15)gaps+=(s-end)/2;end=Math.max(end,ev[i][1])}ends+=end/2}});
+  let end=ev[0][1];starts+=ev[0][0]/2;for(let i=1;i<ev.length;i++){const s=ev[i][0];if(s>end+15)gaps+=(s-end)/2;end=Math.max(end,ev[i][1])}ends+=end/2;span=Math.max(span,end-ev[0][0]);const bm=ev.reduce((a,x)=>a+x[1]-x[0],0);bal+=bm*bm/2e4}});
  const sem=L.filter(o=>o.ty!=='P'),w=o=>o.p?.5:1;
- return{gaps,days,ends,starts,early:sem.filter(o=>o.t<'09:00').reduce((a,o)=>a+w(o),0),late:sem.filter(o=>o.e>'16:30').reduce((a,o)=>a+w(o),0),free:busy.map((b,d)=>b?-1:d).filter(d=>d>=0)}}
+ return{gaps,days,ends,starts,span,bal,etw:L.some(o=>(o.d===1||o.d===2)&&o.t<'09:00'),early:sem.filter(o=>o.t<'09:00').reduce((a,o)=>a+w(o),0),late:sem.filter(o=>o.e>'16:30').reduce((a,o)=>a+w(o),0),free:busy.map((b,d)=>b?-1:d).filter(d=>d>=0)}}
 function s2Gen(){const Z=S.sem2,P=Z.pref=Z.pref||{free:4,early:false,late:false};
  P.t=P.t||{};const core=(TT,strictF,lim)=>{const okT=(sb,o)=>{const w=TT[sb.k||sb.id];return !w||!w.length||o.ty==='P'||w.includes(o.w)};
  const G=[];Z.subj.forEach(sb=>Object.keys(TY).forEach(ty=>{let os=sb.opts.filter(o=>o.ty===ty);if(!os.length)return;const f=os.filter(o=>okT(sb,o));if(f.length)os=f;const m={};os.forEach(o=>{const k=[o.d,o.t,o.e,o.p||'',/rodil/.test(o.w||''),(()=>{const w0=TT[sb.k||sb.id],n=w0&&w0.length?w0.length:new Set(sb.opts.filter(x=>x.ty!=='P').map(x=>x.w)).size;return n>1&&n<=6})()?o.w:''].join();(m[k]=m[k]||[]).push(o)});G.push({sb,ty,sl:Object.values(m)})}));
  G.sort((a,b)=>a.sl.length-b.sl.length);
- const own=P.free>=0||P.early||P.late,C=[['Podle tvých přání',m=>!own||(P.free>=0&&!m.free.includes(P.free))||(P.early&&m.early)||(P.late&&m.late)?null:[m.gaps+m.days*60]],
+ const PEN=new Map();Z.subj.forEach(sb=>{const w=TT[sb.k||sb.id];if(w&&w.length>1)sb.opts.forEach(o=>{const i=w.indexOf(o.w);if(i>0)PEN.set(o,i)})});const pen=L=>L.reduce((a,o)=>a+(PEN.get(o)||0),0);
+ const f3=m=>m.free.filter(d=>d!==P.free&&d<5).length===(P.free>=0?1:2)&&m.free.length>=(P.free>=0?2:1),own=P.free>=0||P.early||P.late||P.spread||P.etw,C=[['Podle tvých přání',(m,L)=>!own||(P.free>=0&&!m.free.includes(P.free))||(P.early&&m.early)||(P.late&&m.late)||(P.etw&&m.etw)||(P.spread&&!f3(m))?null:P.spread?[pen(L),m.bal,m.gaps]:[pen(L),m.gaps+m.days*60]],
+  ['Rozložené do 3 dnů',m=>f3(m)&&!m.etw?[m.bal,m.gaps]:null],
   ['Nejméně oken',m=>[m.gaps,m.days,m.early+m.late]],['Nejméně dní ve škole',m=>[m.days,m.gaps,m.early]],
   ['Bez ranních 8:00',m=>[m.early,m.gaps,m.days]],['Bez večerních seminářů',m=>[m.late,m.gaps,m.days]],
   ...[0,1,2,3,4].map(d=>['Volno '+['v pondělí','v úterý','ve středu','ve čtvrtek','v pátek'][d],m=>m.free.includes(d)?[m.gaps,m.days,m.early]:null]),
@@ -652,7 +655,7 @@ function s2Gen(){const Z=S.sem2,P=Z.pref=Z.pref||{free:4,early:false,late:false}
   const pick={};b.c.forEach(({g,o})=>{(pick[g.sb.id]=pick[g.sb.id]||{})[g.ty]=o.id});
   const m=b.m,h=Math.round(m.gaps/60*10)/10;
   const tch=b.c.filter(x=>x.g.ty!=='P').sort((a,c)=>Z.subj.indexOf(a.g.sb)-Z.subj.indexOf(c.g.sb)).map(x=>(x.g.sb.k||x.g.sb.n)+': '+(x.o.w||'?').replace(' (rodilý mluvčí)','')).join(' · ');
-  const desc=`${m.days%1?String(m.days).replace('.',',')+' dne':m.days+(m.days>4?' dní':m.days>1?' dny':' den')} ve škole · okna ${h?String(h).replace('.',',')+' h':'žádná'} týdně · ${m.early?'ranní 8:00: '+String(m.early).replace('.',',')+'×':'žádné ranní 8:00'}${m.late?' · večer '+String(m.late).replace('.',',')+'×':''}${m.free.length?' · volno: '+m.free.map(d=>DNY[d]).join(', '):''}`;
+  const desc=`nejdelší den ${String(Math.round(m.span/6)/10).replace('.',',')} h · ${m.days%1?String(m.days).replace('.',',')+' dne':m.days+(m.days>4?' dní':m.days>1?' dny':' den')} ve škole · okna ${h?String(h).replace('.',',')+' h':'žádná'} týdně · ${m.early?'ranní 8:00: '+String(m.early).replace('.',',')+'×':'žádné ranní 8:00'}${m.late?' · večer '+String(m.late).replace('.',',')+'×':''}${m.free.length?' · volno: '+m.free.map(d=>DNY[d]).join(', '):''}`;
   const dup=V.find(v=>v.tch===tch&&v.desc===desc);if(dup){if(!r&&dup.name.split(' · ').length<2)dup.name+=' · '+C[j][0].toLowerCase();return}
   V.push({key,name:C[j][0]+(r?' – další možnost':''),tch,pick,desc})});
  
@@ -711,10 +714,10 @@ function renderExtra(){
   (vv.length?vv.slice(0,s2All?99:6).map((v,i,A)=>`${v.grp&&(!i||A[i-1].grp!==v.grp)?`<h3 class="s2pg">${esc(v.grp)}</h3>`:''}<button class="s2v ${Z.cur===i?'on':''}" data-s2v="${i}" aria-pressed="${Z.cur===i}"><b>${Z.cur===i?'👀 ':''}${esc(v.name)}${sk&&s2Key(s2PickOf(v))===sk?' · ✅ uložená':''}</b><span class="mute">${esc(v.desc)}</span>${v.tch?`<span class="mute">👩‍🏫 ${esc(v.tch)}</span>`:''}</button>`).join('')+(vv.length>6?`<button class="pill" data-s2all="1" style="margin-top:6px">${s2All?'Ukázat méně':'Ukázat další možnosti ('+(vv.length-6)+')'}</button>`:''):'<p class="mute">Žádná možnost bez kolize.</p>');
  const T2=(sb)=>[...new Set(sb.opts.filter(o=>o.ty!=='P').map(o=>o.w).filter(Boolean))];
  $('s2Pref').innerHTML=`<p class="mute" style="margin:10px 0 4px">Volný den – ten den nebudeš ve škole vůbec:</p><div class="chips">${['žádný','Po','Út','St','Čt','Pá'].map((n,i)=>`<button data-s2free="${i-1}" class="${PF.free===i-1?'on':''}" aria-pressed="${PF.free===i-1}">${n}</button>`).join('')}</div>
- <div class="chips" style="margin:10px 0"><button data-s2pf="early" class="${PF.early?'on':''}" aria-pressed="${!!PF.early}">Nechci semináře v 8:00</button><button data-s2pf="late" class="${PF.late?'on':''}" aria-pressed="${!!PF.late}">Nechci semináře po 16:30</button></div>
+ <div class="chips" style="margin:10px 0"><button data-s2pf="early" class="${PF.early?'on':''}" aria-pressed="${!!PF.early}">Nechci semináře v 8:00</button><button data-s2pf="late" class="${PF.late?'on':''}" aria-pressed="${!!PF.late}">Nechci semináře po 16:30</button><button data-s2pf="etw" class="${PF.etw?'on':''}" aria-pressed="${!!PF.etw}">Nic v 8:00 v úterý a ve středu</button><button data-s2pf="spread" class="${PF.spread?'on':''}" aria-pressed="${!!PF.spread}">Rozložit do 3 dnů (kratší dny)</button></div>
  <p class="mute" style="margin:12px 0 4px">Vyučující – zaklikni, koho chceš (nic = je mi to jedno). Šedě jsou ti, kdo učí jen ${PF.free>=0?DNA[PF.free]:''}:</p>
  ${Z.subj.filter(sb=>T2(sb).length>1).map(sb=>`<div style="margin:8px 0"><b style="font-size:14px">${esc(sb.n)}</b><div class="chips" style="margin-top:4px">${T2(sb).map(w=>{const on=((PF.t||{})[sb.k||sb.id]||[]).includes(w),fr=PF.free>=0&&sb.opts.filter(o=>o.ty!=='P'&&o.w===w).every(o=>o.d===PF.free);return `<button data-s2t="${esc(sb.k||sb.id)}|${esc(w)}" class="${on?'on':''}" aria-pressed="${on}" ${fr?'style="opacity:.45" title="Učí jen '+DNA[PF.free]+'"':''}>${on?'✓ ':''}${esc(w.replace(' (rodilý mluvčí)',' 🗣'))}</button>`}).join('')}</div></div>`).join('')}`;
- if(Z.needGen&&location.hash==='#semestr'&&!s2Busy){s2Busy=1;setTimeout(()=>{s2Gen();if(Z.vars.length&&(Z.applyFirst||!Object.keys(s2Picks()).length))s2Apply(0);delete Z.applyFirst;s2Busy=0;save();renderExtra()},60)}
+ if(Z.needGen&&location.hash==='#semestr'&&!s2Busy){s2Busy=1;setTimeout(()=>{s2Gen();if(Z.vars.length&&(Z.applyFirst||!Object.keys(s2Picks()).length))s2Apply(0);if(Z.saveFirst&&Z.vars.length)Z.saved={picks:s2Picks(),at:Date.now(),name:'Pracovní verze'};delete Z.applyFirst;delete Z.saveFirst;s2Busy=0;save();renderExtra()},60)}
  const ch=[];Z.subj.forEach(sb=>Object.entries(sb.pick||{}).forEach(([ty,oid])=>{const o=sb.opts.find(x=>x.id===oid);if(o)ch.push({sb,ty,o})}));
  const col=x=>ch.some(y=>clash(x.o,y.o));
  $('s2Week').innerHTML=DNYL.map((n,d)=>`<div class="day"><h3>${n}</h3>${ch.filter(x=>x.o.d===d).sort((a,b)=>a.o.t.localeCompare(b.o.t)).map(x=>`<div class="cls ${col(x)?'col':''}"><span class="mute">${x.o.t}–${x.o.e}${x.o.r?' · '+esc(x.o.r):''}</span><b>${esc(x.sb.n)}</b><span class="mute">${TY[x.ty]}${x.o.p?' · <b>'+PAR[x.o.p]+'</b>':''}${x.o.w?' · '+esc(x.o.w):''}</span></div>`).join('')||'<p class="mute">🌴 Volno</p>'}</div>`).join('');
