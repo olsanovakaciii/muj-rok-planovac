@@ -35,11 +35,11 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 
 ## Stav / co zbývá
 - [x] Supabase: projekt `muj-rok-planovac` (ref `agublaqheqnttosqcuvc`, Frankfurt), tabulka z `supabase.sql`, `config.js` vyplněn.
-- [ ] Supabase: v Authentication → URL Configuration nastavit Site URL + Redirect URL na adresu Pages (musí udělat majitelka v dashboardu).
+- [x] Supabase: Site URL + Redirect URL nastaveny (majitelka).
 - [x] Portál krok 1: předměty, odpočet, plán dne, úkol s kvízem, časovač, kartičky, Jsem ztracená, vlastní předměty.
 - [x] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
 - [x] Předměty a termíny zkoušek doplněny (ukázkový rozvrh a termíny v plánovači odstraněny).
-- [ ] Asistent: majitelka musí vytvořit API klíč (console.anthropic.com, nabít kredit) a vložit ho v Supabase → Edge Functions → Secrets jako `ANTHROPIC_API_KEY`.
+- Asistent: majitelka API klíč zatím nechce → položka v menu je skrytá (`hidden`), funkce a kód zůstávají. Zapnout až o to požádá a vloží klíč.
 - Rozvrh LS: majitelka chce **vždy volný pátek**. Bartoň (MZP1) učí seminář jen v pátek → zatím vyřazen; kdyby přidal jiný termín, doplnit do `STAG27`. Výběr se ukládá tlačítkem Uložit (`S.sem2.saved`), nové varianty nikdy nepřepíšou výběr samy.
 - [ ] Legal English: sylabus + termín (`SUBJ_LE` v data-osp.js zatím prázdný).
 - [ ] Materiály k TP, ÚVP, OSP (pak zapnout plán).
