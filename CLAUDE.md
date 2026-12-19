@@ -12,7 +12,7 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 
 ## Stavba
 - `index.html` – celá aplikace (HTML + CSS + JS v jednom souboru, bez buildu).
-  - Sekce přes hash: `#prehled` (kalendář den/týden/měsíc, nejbližší termíny, dnes ze studia), Osobní: `#dnes`, `#kalendar` (vlastní události `S.events`, opakování týden/měsíc/rok, propisují se do Přehledu), `#poznamky`, `#nakup` (`S.shop` po odděleních, samo zařadí, „Kupuju často“ = `S.shopHist`), `#jidlo` (jídelníček na 7 dní od dneška, `S.meals[datum]` sn/s1/ob/s2/ve, kopie z minulého týdne, suroviny do nákupu – **žádné kalorie ani dietní věci**), `#cile`; Škola: `#skola` (rozvrh + termíny), `#semestr` (sestavení rozvrhu na další semestr `S.sem2`: předměty, akce ze STAGu, výběr, kolize, „Použít jako můj rozvrh“ → `S.classes`), odkaz na `studium/`; `#nastaveni` = `Prefs.panel()` (profil + přístupnost, ukládá do stavu studia a přes `Cloud.putTo('studium')`).
+  - Sekce přes hash: `#prehled` (kalendář den/týden/měsíc, nejbližší termíny, dnes ze studia), Osobní: `#dnes`, `#kalendar` (vlastní události `S.events`, opakování týden/měsíc/rok, propisují se do Přehledu), `#poznamky`, `#nakup` (`S.shop` po odděleních, samo zařadí, „Kupuju často“ = `S.shopHist`), `#jidlo` (jídelníček na 7 dní od dneška, `S.meals[datum]` sn/s1/ob/s2/ve, kopie z minulého týdne, suroviny do nákupu – **žádné kalorie ani dietní věci**), `#cile`; Škola: `#skola` (rozvrh + termíny), `#semestr` (sestavení rozvrhu na další semestr `S.sem2`: předměty, akce ze STAGu, výběr, kolize, „Použít jako můj rozvrh“ → `S.classes`; akce mají `p` = ''/L/S (lichý/sudý týden, kolize to respektují); `STAG27` = akce LS 2026/27 z fotek ze STAGu (bez hybridních skupin pro mobility), nahrají se samy; `s2Gen()` projde všechny kombinace bez kolize a vybere varianty `S.sem2.vars` (nejméně oken, nejméně dní, bez 8:00, bez večerů, volný den, rodilý mluvčí, podle přání `S.sem2.pref`)), odkaz na `studium/`; `#nastaveni` = `Prefs.panel()` (profil + přístupnost, ukládá do stavu studia a přes `Cloud.putTo('studium')`).
   - Stav je jeden objekt `S` (návyky, doplňky, rozvrh `classes`, termíny `dls`, poznámky, cíle, `days` = denní záznamy podle data, max 60 dní).
   - Ukládá se do `localStorage` (klíč `planovac`) + volitelně do Supabase.
   - Vzhled: **světlý** (majitelce tmavý dělal depku) – světle růžové pozadí, bílé karty, švestkový text (`--ink #3d0a2e`, akcent `--hot #b0186f`), font Outfit.
@@ -40,4 +40,5 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 - [x] Předměty a termíny zkoušek doplněny (ukázkový rozvrh a termíny v plánovači odstraněny).
 - [ ] Legal English: sylabus + termín (`SUBJ_LE` v data-osp.js zatím prázdný).
 - [ ] Materiály k TP, ÚVP, OSP (pak zapnout plán).
-- [ ] Rozvrh výuky na letní semestr, skutečné cíle a návyky (až je pošle). Sylabus k Úvodu do studia.
+- [x] Akce LS 2026/27 ze STAGu + varianty rozvrhu (MPDSP, MÚZOS, MZP1 zatím jen zkratky – doplnit plné názvy a kredity).
+- [ ] Rozvrh výuky na letní semestr (až si vybere), skutečné cíle a návyky (až je pošle). Sylabus k Úvodu do studia.
