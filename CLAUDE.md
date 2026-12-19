@@ -16,6 +16,7 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
   - Stav je jeden objekt `S` (návyky, doplňky, rozvrh `classes`, termíny `dls`, poznámky, cíle, `days` = denní záznamy podle data, max 60 dní).
   - Ukládá se do `localStorage` (klíč `planovac`) + volitelně do Supabase.
   - Vzhled: **světlý** (majitelce tmavý dělal depku) – světle růžové pozadí, bílé karty, švestkový text (`--ink #3d0a2e`, akcent `--hot #b0186f`), font Outfit.
+- `#asistent` – AI asistent (chat, historie `S.chat` max 40). Kontext z plánovače skládá `aiCtx()`, volá `Cloud.ask('asistent', …)` → Supabase Edge Function `supabase/functions/asistent/index.ts` (Claude `claude-opus-5-5`, effort low; smí jen ID účtu majitelky v `ALLOWED`; klíč = secret `ANTHROPIC_API_KEY` v Supabase). Po změně funkci znovu nasadit.
 - `cloud.js` – společné přihlášení (e-mail + heslo, registrace, zapomenuté heslo) a synchronizace pro obě části. `Cloud.init({table,get,set,status})`.
 - `studium/` – studijní portál (světlý papírový vzhled, Fraunces + Outfit). `app.js` logika, `data/` obsah předmětů převzatý z artefaktu „Moje studium PF“ (data-rp.js, data-mudn.js, data-extra.js, data-pribehy.js, data-cisla.js) a `img/` (portréty, mapy ze slidů). `hry.js` = procvičování (#h/<předmět>/<hra>): kvíz, spojovačky, časová osa, lidé, mapy v čase, příběhy s předčítáním, čísla předpisů, citace, poslech, cvičné zkoušky s časomírou.
   - Předměty zimního semestru 2026/27 (PF UP Olomouc): `data-tp.js` Teorie práva 1 (zk. 4. 1. 2027 11:00 LB–AUL), `data-uvp.js` Úvod do veřejného práva (zk. 15. 1. 13:00 LB–MS2, 36 okruhů), `data-osp.js` Obecná část soukromého práva 1 (zápočet 19. 1. 9:00 LB–B.31) + `SUBJ_UDS` Úvod do studia (zk. 8. 1. 10:00 LB–K.11p, jen termín). Obsah = výtah od Clauda podle sylabů ze STAGu (`ai: true` → v UI upozornění „platí skripta“). Římské právo a MÚDN mají termíny v prosinci (proběhly).
@@ -38,6 +39,8 @@ https://olsanovakaciii.github.io/muj-rok-planovac/
 - [x] Portál krok 1: předměty, odpočet, plán dne, úkol s kvízem, časovač, kartičky, Jsem ztracená, vlastní předměty.
 - [x] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
 - [x] Předměty a termíny zkoušek doplněny (ukázkový rozvrh a termíny v plánovači odstraněny).
+- [ ] Asistent: majitelka musí vytvořit API klíč (console.anthropic.com, nabít kredit) a vložit ho v Supabase → Edge Functions → Secrets jako `ANTHROPIC_API_KEY`.
+- [ ] Rozvrh LS: Bartoň (MZP1) učí jen v pátek → koliduje s přáním volného pátku, čeká na rozhodnutí.
 - [ ] Legal English: sylabus + termín (`SUBJ_LE` v data-osp.js zatím prázdný).
 - [ ] Materiály k TP, ÚVP, OSP (pak zapnout plán).
 - [x] Akce LS 2026/27 ze STAGu + varianty rozvrhu (MPDSP, MÚZOS, MZP1 zatím jen zkratky – doplnit plné názvy a kredity).

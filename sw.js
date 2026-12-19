@@ -1,5 +1,5 @@
 // Offline režim: stránka se uloží do mezipaměti, nové verze se načtou při dalším spuštění.
-const C = 'planovac-v12';
+const C = 'planovac-v13';
 const FILES = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'cloud.js', 'prefs.js', 'fonts/lexend-latin-400-normal.woff2', 'fonts/lexend-latin-ext-400-normal.woff2', 'fonts/lexend-latin-700-normal.woff2', 'fonts/lexend-latin-ext-700-normal.woff2',
   'studium/', 'studium/index.html', 'studium/app.js', 'studium/style.css', 'studium/data/data-rp.js', 'studium/data/data-mudn.js', 'studium/data/data-extra.js', 'studium/data/data-pribehy.js', 'studium/data/data-cisla.js', 'studium/hry.js',
   'studium/data/data-tp.js', 'studium/data/data-uvp.js', 'studium/data/data-osp.js'];

@@ -139,5 +139,12 @@ window.Cloud = (() => {
     const { error } = await sb.from(table).upsert({ user_id: me.id, data, updated_at: new Date().toISOString() });
     return !error;
   }
-  return { init, save, show, peek, putTo, user: () => me };
+  // Zavolá serverovou funkci (AI asistent). Vrací {text} nebo {error}.
+  async function ask(fn, body) {
+    if (!sb || !me) return { error: 'login' };
+    const { data, error } = await sb.functions.invoke(fn, { body });
+    if (error) { try { const j = await error.context.json(); return { error: j.error || 'Chyba serveru.' }; } catch (e) { return { error: 'net' }; } }
+    return data;
+  }
+  return { init, save, show, peek, putTo, ask, user: () => me };
 })();
