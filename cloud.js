@@ -133,5 +133,11 @@ window.Cloud = (() => {
     const S = opt.get(); S.ts = Date.now();
     if (sb && me && canSave) { clearTimeout(timer); timer = setTimeout(push, 700); }
   }
-  return { init, save, show, peek, user: () => me };
+  // Zapíše data jiné části (plánovač ukládá osobní nastavení do studia).
+  async function putTo(table, data) {
+    if (!sb || !me) return false;
+    const { error } = await sb.from(table).upsert({ user_id: me.id, data, updated_at: new Date().toISOString() });
+    return !error;
+  }
+  return { init, save, show, peek, putTo, user: () => me };
 })();

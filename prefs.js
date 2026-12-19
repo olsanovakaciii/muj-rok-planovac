@@ -20,6 +20,19 @@ html.lhs body :is(p,li,label,dd,td,.task,.q,.opt,.mt,blockquote,.story p,.t span
 html.mw body :is(p,li,.task,.q,.story){max-width:var(--mw)}
 html.bold body{font-weight:500}html.bold body :is(p,li,span,label,small){font-weight:500}
 html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.pp{display:flex;flex-direction:column;gap:6px}.pp h3{margin:18px 0 4px;font-size:17px}.pp h3:first-child{margin-top:0}
+.pp-f{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.pp-f>span{font-weight:500}.pp-f small{opacity:.7;font-weight:400}
+.pp input:not([type]),.pp select{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line,#ccc);background:var(--field,#fff);color:inherit;font:inherit}
+.pp-seg{display:flex;flex-wrap:wrap;gap:8px}.pp-seg label{position:relative}.pp-seg input{position:absolute;opacity:0}.pp-seg span{display:block;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line,#ccc);cursor:pointer}
+.pp-seg input:checked+span{border-color:var(--hot,#a3165f);box-shadow:0 0 0 3px color-mix(in srgb,var(--hot,#a3165f) 25%,transparent);font-weight:600}.pp-seg input:focus-visible+span{outline:2px solid var(--hot,#a3165f)}
+.pp-t{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer;position:relative}.pp-t input{position:absolute;opacity:0;width:1px;height:1px}
+.pp-sw{flex:none;width:46px;height:28px;border-radius:99px;background:color-mix(in srgb,currentColor 22%,transparent);position:relative;margin-top:2px}
+.pp-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.pp-t input:checked+.pp-sw{background:var(--hot,#a3165f)}.pp-t input:checked+.pp-sw::after{transform:translateX(18px)}.pp-t input:focus-visible+.pp-sw{outline:2px solid var(--hot,#a3165f);outline-offset:2px}
+.pp-t small{display:block;opacity:.72;font-size:14px}
+.pp details{margin:4px 0;padding:8px 0;border-top:1px dashed var(--line,#ccc);border-bottom:1px dashed var(--line,#ccc)}.pp summary{cursor:pointer;font-weight:600;min-height:36px}
+.pp-r{display:flex;flex-direction:column;gap:4px;margin:10px 0}.pp-r span{display:flex;justify-content:space-between}.pp-r output{opacity:.7}.pp-r input{accent-color:var(--hot,#a3165f);width:100%}
+.pp-b{min-height:40px;padding:6px 16px;border-radius:99px;border:1.5px solid currentColor;margin-top:6px}.pp-note{opacity:.8;font-size:14px;margin-top:14px}
 .say{display:inline-grid;place-items:center;width:34px;height:34px;min-width:34px;border-radius:50%;border:1.5px solid currentColor;opacity:.75;font-size:15px;line-height:1;vertical-align:middle;margin-left:6px;background:transparent;color:inherit;cursor:pointer}
 .say:hover,.say.on{opacity:1}.say.on{background:currentColor}.say.on::after{content:"■";color:#fff;font-size:12px}.say.on span{display:none}
 `;
@@ -81,7 +94,54 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
   });
   addEventListener('hashchange', stopSay);
 
-  window.Prefs = { DEF, DYS, FONTS, set, me, apply, g, call, say, stopSay, sayBtn, use: f => { SRC = f; } };
+
+  /* panel nastavení pro plánovač (portál má vlastní, podrobnější) */
+  let PEND = { set: {}, me: null }, syncT = 0;
+  function update(sp, mp) {
+    const s = read(); s.set = Object.assign({}, s.set || {}, sp || {});
+    Object.keys(s.set).forEach(k => s.set[k] === undefined && delete s.set[k]);
+    if (mp) s.me = Object.assign({}, s.me || {}, mp);
+    try { localStorage.setItem('studium', JSON.stringify(s)); } catch (e) {}
+    apply();
+    Object.assign(PEND.set, sp || {}); if (mp) PEND.me = Object.assign(PEND.me || {}, mp);
+    clearTimeout(syncT); syncT = setTimeout(() => { const p = PEND; PEND = { set: {}, me: null }; window.Prefs.onSync && window.Prefs.onSync(p); }, 900);
+  }
+  const E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const TG = (k, t, d, on) => `<label class="pp-t"><input type="checkbox" data-pp="${k}" ${on ? 'checked' : ''}><span class="pp-sw" aria-hidden="true"></span><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span></label>`;
+  const FM = { fs: v => Math.round(v * 100) + ' %', lh: v => +v ? String(v).replace('.', ',') : 'výchozí', ls: v => +v ? String(v).replace('.', ',') + ' em' : 'výchozí', ws: v => +v ? String(v).replace('.', ',') + ' em' : 'výchozí', mw: v => +v ? v + ' znaků' : 'bez omezení' };
+  const RG = (k, t, a, b, st, v) => `<label class="pp-r"><span>${t} <output data-o="${k}">${FM[k](v)}</output></span><input type="range" data-pp="${k}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`;
+  function panel(el, portalUrl) {
+    const S = set(), m = me() || {}, dys = S.font === DYS.font && +S.ls > 0;
+    el.innerHTML = `<div class="pp">
+      <h3>👤 Profil</h3>
+      <label class="pp-f"><span>Jméno</span><input data-me="name" value="${E(m.name)}"></label>
+      <label class="pp-f"><span>Jak ti mám říkat? <small>(oslovení)</small></span><input data-me="call" value="${E(m.call)}"></label>
+      <div class="pp-f"><span>Jak o tobě mám psát?</span><div class="pp-seg">${[['f', 'Žena'], ['m', 'Muž'], ['n', 'Nechci uvádět']].map(([v, t]) => `<label><input type="radio" name="ppg" data-me="g" value="${v}" ${(m.g || 'f') === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+      <h3>🔤 Čtení a písmo</h3>
+      ${TG('dys', 'Písmo pro dyslexii', 'Jedním klepnutím: písmo Lexend, větší mezery a řádkování, kratší řádky', dys)}
+      <details ${S.font || +S.fs !== 1 || +S.lh ? 'open' : ''}><summary>Pokročilé nastavení</summary>
+       <label class="pp-f"><span>Písmo</span><select data-pp="font">${Object.entries(FONTS).map(([k, v]) => `<option value="${k}" ${S.font === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+       ${RG('fs', 'Velikost písma', .9, 1.5, .05, S.fs)}${RG('lh', 'Řádkování', 0, 2.4, .1, S.lh)}${RG('ls', 'Mezery mezi písmeny', 0, .15, .01, S.ls)}${RG('ws', 'Mezery mezi slovy', 0, .4, .02, S.ws)}${RG('mw', 'Délka řádku', 0, 90, 5, S.mw)}
+       ${TG('bold', 'Silnější písmo', '', S.bold)}
+       <button type="button" class="pp-b" data-ppreset="1">Vrátit čtení na výchozí</button>
+      </details>
+      <h3>🎨 Zobrazení</h3>
+      ${TG('hc', 'Vysoký kontrast', 'Výrazné okraje a tmavší text', S.hc)}
+      ${TG('cb', 'Jiné barvy pro správně a špatně', 'Modrá a oranžová místo zelené a červené, vždy i se značkou ✓ ✗', S.cb)}
+      ${TG('calm', 'Klidný režim', 'Bez animací a odpočtů, tlumené barvy', S.calm)}
+      ${TG('motion', 'Pohyb a animace', 'Vypni, pokud tě pohyb na obrazovce ruší', S.motion)}
+      ${portalUrl ? `<p class="pp-note">Další nastavení (barevná paleta portálu, zvuky, pauzy, hlášky, předčítání) najdeš ve <a href="${portalUrl}">studijním portálu → Nastavení</a>.</p>` : ''}
+    </div>`;
+    el.querySelectorAll('[data-me]').forEach(i => i.onchange = () => update(null, { [i.dataset.me]: i.value.trim() }));
+    el.querySelectorAll('[data-pp]').forEach(i => i.addEventListener(i.type === 'range' ? 'input' : 'change', () => {
+      const k = i.dataset.pp, v = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value;
+      if (k === 'dys') { update(v ? DYS : { font: undefined, ls: undefined, ws: undefined, lh: undefined, mw: undefined, bg: undefined }); panel(el, portalUrl); return; }
+      update({ [k]: v });
+      if (i.type === 'range') { const o = el.querySelector(`[data-o="${k}"]`); if (o) o.textContent = FM[k](v); } else if (k === 'font') panel(el, portalUrl);
+    }));
+    el.querySelector('[data-ppreset]').onclick = () => { update({ font: undefined, fs: undefined, lh: undefined, ls: undefined, ws: undefined, mw: undefined, bold: undefined, bg: undefined }); panel(el, portalUrl); };
+  }
+  window.Prefs = { DEF, DYS, FONTS, set, me, apply, g, call, say, stopSay, sayBtn, update, panel, onSync: null, use: f => { SRC = f; } };
   apply();
   addEventListener('storage', e => { if (e.key === 'studium') apply(); });
 })();
