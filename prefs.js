@@ -1,5 +1,5 @@
 // Sdílené osobní nastavení pro plánovač i studijní portál: profil (jméno, oslovení, rod),
-// písmo pro dyslexii a pokročilé úpravy čtení, kontrast, barvy pro barvoslepé, pohyb, předčítání.
+// písmo pro dyslexii a pokročilé úpravy čtení, kontrast, jiné barvy pro správně/špatně, pohyb, předčítání.
 // Data leží ve stavu portálu (localStorage 'studium' → me, set), synchronizují se s ním.
 (() => {
   const base = document.currentScript.src.replace(/prefs\.js.*$/, '');

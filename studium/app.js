@@ -441,7 +441,7 @@ function viewWelcome(step) {
       ${tgl('fsBig', 'Větší písmo', 'O čtvrtinu větší text', +S.fs >= 1.2)}
       ${tgl('calm', 'Klidný režim', 'Bez konfet, animací a odpočtů, tlumené barvy', S.calm)}
       ${tgl('hc', 'Vysoký kontrast', 'Černá na bílé, výrazné okraje', S.hc)}
-      ${tgl('cb', 'Barvy pro barvoslepé', 'Správně/špatně modře a oranžově, vždy i se značkou ✓ ✗', S.cb)}</div>
+      ${tgl('cb', 'Jiné barvy pro správně a špatně', 'Správně/špatně modře a oranžově, vždy i se značkou ✓ ✗', S.cb)}</div>
       <h2 style="margin-top:18px">Barevná paleta</h2>${themePick(S)}
       <div class="row" style="margin-top:18px"><a class="btn" href="#vitej/1">← Zpět</a><a class="btn p" href="#vitej/3">Pokračovat</a></div></div>`;
     bindSettings();
@@ -715,7 +715,7 @@ function viewSettings() {
    </section>
    <section class="card"><h2>🎨 Barvy</h2><p class="mute" style="margin-top:0">Barevná paleta</p>${themePick(S)}
     <div class="tgl-list" style="margin-top:12px">${tgl('hc', 'Vysoký kontrast', 'Černá na bílé, silné okraje. Pomáhá i při horším zraku.', S.hc)}
-    ${tgl('cb', 'Barvy pro barvoslepé', 'Správně/špatně modře a oranžově místo zelené a červené, vždy i se značkou ✓ ✗', S.cb)}</div>
+    ${tgl('cb', 'Jiné barvy pro správně a špatně', 'Správně/špatně modře a oranžově místo zelené a červené, vždy i se značkou ✓ ✗', S.cb)}</div>
    </section>
    <section class="card"><h2>🔤 Čtení a písmo</h2>
     <div class="tgl-list">${tgl('dys', 'Písmo pro dyslexii', 'Jedním klepnutím: písmo Lexend (navržené pro snazší čtení), větší mezery a řádkování, kratší řádky, krémové pozadí', dys)}</div>
