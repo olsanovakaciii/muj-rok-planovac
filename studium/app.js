@@ -95,6 +95,13 @@ function todayList() {
   });
   return out;
 }
+let HM = false;
+/* první nehotová část předmětu s nejbližší zkouškou (jen návrh, ne plán) */
+function nextBit() {
+  const s = sorted().find(x => x.exam && !passed(x) && x.built && between(T(), x.exam) >= 0); if (!s) return null;
+  for (const c of s.chapters) for (const it of c.items) if (!isDone(s, it.id)) return { s, it };
+  return null;
+}
 const leftToday = () => todayList().filter(x => !isDone(x.s, x.it.id));
 function progress(s) {
   const o = (s.chapters || []).flatMap(c => c.items.map(i => i.id));
@@ -119,8 +126,9 @@ function summary() {
       x.n += left.length; x.min += left.reduce((a, id) => a + (M[id]?.min || 0), 0);
     });
   });
-  todayList().forEach(({ s, it }) => today.push({ t: it.t, s: s.short || s.name, min: it.min || 0, done: isDone(s, it.id) }));
-  return { exams, plan: pl, today, streak: streak(), stamp: (P.stamps || {})[t] || 0, en: (P.en || {})[t] ?? null, low: !!(P.low || {})[t], at: Date.now() };
+  todayList().forEach(({ s, it }) => today.push({ t: it.t, s: s.short || s.name, min: it.min || 0, done: isDone(s, it.id), h: '#studium/u/' + s.id + '/' + encodeURIComponent(it.id) }));
+  const nb = nextBit(), nx = nb && { t: nb.it.t, s: nb.s.short || nb.s.name, min: nb.it.min || 10, h: '#studium/u/' + nb.s.id + '/' + encodeURIComponent(nb.it.id) };
+  return { exams, nx, plan: pl, today, streak: streak(), stamp: (P.stamps || {})[t] || 0, en: (P.en || {})[t] ?? null, low: !!(P.low || {})[t], at: Date.now() };
 }
 
 /* ---------- zvuky: jemný tón a šum na soustředění (Web Audio, funguje offline) ---------- */
@@ -466,6 +474,7 @@ function viewHome() {
   const soon = subjects().filter(s => s.exam && !passed(s) && between(t, s.exam) >= 0 && between(t, s.exam) <= 7);
   // E: vyber si ze dvou / C: jen 2 minuty
   const now = left.length ? (S.two && left.length >= 2 ? `<div class="now col"><div class="t"><span>Na co máš teď chuť? Vyber si jedno.</span></div><div class="two">${left.slice(0, 2).map(x => choice(x)).join('')}</div></div>` : `<div class="now">${choiceBody(left[0])}</div>`)
+    : !L.length && nextBit() ? `<div class="now">${choiceBody(nextBit()).replace('Co mám dělat teď', 'Můžeš začít tady')}</div>`
     : `<div class="now"><div class="t"><b>${L.length ? 'Dnešek je hotový 🎉' : 'Dnes žádné učení v plánu'}</b><span>${L.length ? 'Všechno splněno. Odpočiň si.' : planWaitTxt()}</span></div><a class="btn p" href="#hry">🎮 Zahrát si</a></div>`;
   const days14 = [...Array(14)].map((_, i) => addD(t, i - 13));
   app.innerHTML = `
@@ -473,10 +482,12 @@ function viewHome() {
   <p class="sub">${new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' })} · Jeden krok po druhém.</p>
   ${P.next ? `<div class="card nextc" data-read><span class="tag">Příště začni tady</span><p class="big2">${esc(P.next.t)}</p><p class="mute" style="margin:0 0 10px">Zapsáno ${new Date(P.next.at).toLocaleDateString('cs-CZ')}${P.next.s && subj(P.next.s) ? ' · ' + esc(subj(P.next.s).short || subj(P.next.s).name) : ''}</p>
     <div class="row">${P.next.s && P.next.id ? `<a class="btn p s" href="#u/${P.next.s}/${encodeURIComponent(P.next.id)}">Pokračovat →</a>` : ''}<button class="btn s" id="nxDel">Hotovo, smazat</button>${say()}</div></div>` : ''}
+  ${now}
+  <div class="card" style="margin-top:16px"><h2>Zkoušky</h2><ul class="list">${sorted().filter(x => x.exam && !passed(x) && between(t, x.exam) >= 0).map(x => `<li><a href="#p/${x.id}"><b>${esc(x.short || x.name)}</b><br><span class="mute">${fmtD(x.exam)}${x.exam.length > 10 ? ' v ' + x.exam.slice(11, 16) : ''}</span></a><b>${between(t, x.exam) ? between(t, x.exam) + ' ' + dny(between(t, x.exam)) : 'dnes'}</b></li>`).join('') || '<li class="mute">Žádná zkouška před tebou není.</li>'}</ul></div>
+  <details class="viac" id="hMore" ${HM ? 'open' : ''}><summary>Ukázat víc: energie, fokus, razítka</summary>
   ${en == null ? `<div class="card en"><h2>Kolik máš dnes energie?</h2><p class="mute" style="margin-top:0">Podle toho ti upravím plán. Žádná odpověď není špatně.</p>
     <div class="bats">${[1, 2, 3, 4, 5].map(n => `<button class="bat" data-en="${n}" aria-label="Energie ${n} z 5"><span>${BAT(n)}</span><small>${['skoro nic', 'málo', 'tak akorát', 'dobře', 'hodně'][n - 1]}</small></button>`).join('')}</div></div>`
     : `<p class="mute enl">Energie dnes: <span class="batx">${BAT(en)}</span> ${P.low[t] ? '· plán je zmenšený na 2 malé věci' : ''} <button class="alink" data-en="0">změnit</button></p>`}
-  ${now}
   <div class="row quick">
    <a class="btn" href="#fokus">🎯 Fokus režim</a>
    <button class="btn" id="two2">⏱ Začnu jen na 2 minuty</button>
@@ -497,7 +508,8 @@ function viewHome() {
    <a class="card tile" href="#hry"><h3>🎮 Hry</h3><p class="mute">Videa kapitol, kvízy, rychlovka, pexeso, kartičky a hlášky postav.</p></a>
    <a class="card tile" href="#odmeny"><h3>🏅 Odměny</h3><p class="mute">Razítka, odznaky, sbírka hlášek a tvoje menu odměn.</p></a>
    <a class="card tile" href="#nastaveni"><h3>⚙️ Nastavení</h3><p class="mute">Profil, barvy, písmo pro dyslexii, klidný režim, zvuky, pauzy.</p></a>
-  </div>`;
+  </div></details>`;
+  $('hMore').ontoggle = e => { HM = e.target.open; };
   if ($('nxDel')) $('nxDel').onclick = () => { P.next = null; save(); rerender(); };
   app.querySelectorAll('[data-en]').forEach(b => b.onclick = () => {
     const n = +b.dataset.en; if (!n) { delete P.en[t]; rerender(); return; }
