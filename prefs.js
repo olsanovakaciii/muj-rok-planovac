@@ -12,7 +12,7 @@
     css += ff('Lexend', 'lexend-latin', w, LAT) + ff('Lexend', 'lexend-latin-ext', w, EXT);
     css += ff('Atkinson Hyperlegible', 'atkinson-hyperlegible-latin', w, LAT) + ff('Atkinson Hyperlegible', 'atkinson-hyperlegible-latin-ext', w, EXT);
   });
-  [['Great Vibes', 'great-vibes', 400, 'normal', '400'], ['Playfair Display', 'playfair-display', 600, 'normal', '500 700'], ['Playfair Display', 'playfair-display', 500, 'italic', '500']].forEach(([n, f, w, st, rw]) => [['latin', LAT], ['latin-ext', EXT]].forEach(([k, r]) => {
+  [['Great Vibes', 'great-vibes', 400, 'normal', '400'], ['Playfair Display', 'playfair-display', 600, 'normal', '500 700'], ['Playfair Display', 'playfair-display', 500, 'italic', '500'], ['Archivo', 'archivo', 700, 'normal', '600 800'], ['Inter', 'inter', 400, 'normal', '400'], ['Inter', 'inter', 600, 'normal', '500 700']].forEach(([n, f, w, st, rw]) => [['latin', LAT], ['latin-ext', EXT]].forEach(([k, r]) => {
     css += `@font-face{font-family:"${n}";src:url(${base}fonts/${f}-${k}-${w}-${st}.woff2) format("woff2");font-weight:${rw};font-style:${st};font-display:swap;unicode-range:${r}}`;
   }));
   css += `
@@ -41,7 +41,7 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
 `;
   document.head.insertAdjacentHTML('beforeend', '<style id="prefsCss">' + css + '</style>');
 
-  const DEF = { font: '', fs: 1, lh: 0, ls: 0, ws: 0, mw: 0, bold: false, theme: 'papir', bg: '', hc: false, cb: false, calm: false,
+  const DEF = { font: '', fs: 1, lh: 0, ls: 0, ws: 0, mw: 0, bold: false, look: 'klid', theme: 'papir', bg: '', hc: false, cb: false, calm: false,
     motion: true, sound: true, vib: true, jokes: true, rate: 1, voice: '', brk: 25, hyper: 90, two: true, buddy: true, noise: '', vol: 0.4,
     rew: ['Čaj nebo kakao v klidu', 'Jedna epizoda seriálu', 'Procházka venku', 'Oblíbená písnička nahlas', '15 minut jen pro sebe'] };
   const DYS = { font: 'lex', ls: 0.02, ws: 0.08, lh: 1.7, mw: 68, bg: 'krem' };
@@ -64,6 +64,8 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
     c.toggle('mw', !!+s.mw); h.style.setProperty('--mw', (+s.mw || 0) + 'ch');
     c.toggle('bold', !!s.bold); c.toggle('hc', !!s.hc); c.toggle('cb', !!s.cb); c.toggle('calm', !!s.calm);
     c.toggle('nomo', !s.motion || !!s.calm);
+    h.dataset.look = s.look === 'ozdobny' ? 'ozdobny' : 'klid';
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = h.dataset.look === 'klid' ? '#ffffff' : '#fbeff4';
     h.dataset.theme = s.hc ? 'hc' : (s.theme || 'papir');
     if (s.bg) h.dataset.bg = s.bg; else delete h.dataset.bg;
   }
@@ -129,6 +131,7 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
        <button type="button" class="pp-b" data-ppreset="1">Vrátit čtení na výchozí</button>
       </details>
       <h3>🎨 Zobrazení</h3>
+      <label class="pp-f"><span>Vzhled</span><select data-pp="look"><option value="klid" ${S.look !== 'ozdobny' ? 'selected' : ''}>Klidný (bílá a modrá)</option><option value="ozdobny" ${S.look === 'ozdobny' ? 'selected' : ''}>Ozdobný (růžová a složky se vzory)</option></select></label>
       ${TG('hc', 'Vysoký kontrast', 'Výrazné okraje a tmavší text', S.hc)}
       ${TG('cb', 'Jiné barvy pro správně a špatně', 'Modrá a oranžová místo zelené a červené, vždy i se značkou ✓ ✗', S.cb)}
       ${TG('calm', 'Klidný režim', 'Bez animací a odpočtů, tlumené barvy', S.calm)}
