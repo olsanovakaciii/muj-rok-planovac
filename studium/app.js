@@ -540,10 +540,16 @@ function viewSemester() {
   $('ownF').onsubmit = e => { e.preventDefault(); P.own.push({ id: 'o' + uid(), name: $('oN').value.trim(), short: $('oN').value.trim(), kind: $('oK').value, exam: $('oD').value }); save(); rerender(); };
 }
 
+const CES = ['#2f8fd8', '#5fa832', '#e0812a', '#25a489', '#d23b52', '#8a4bd0', '#d8a013', '#d6489a', '#2c5fc4'];
+function cesta(s) {
+  const L = [...s.chapters.map(c => ({ id: c.id, n: c.n, t: c.t, d: c.items.filter(i => isDone(s, i.id)).length, m: c.items.length })), { n: '🏆', t: s.kind === 'zápočet' ? 'Zápočet' : 'Zkouška', end: 1 }];
+  return `<div class="cesta">${L.map((x, i) => `<div class="ces ${i % 2 ? 'r' : ''}" style="--c:${x.end ? '#7a1a43' : CES[i % CES.length]}">${x.end ? '' : `<svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M10 0L0 10' : 'M0 0L10 10'}" stroke="var(--c)" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}<button type="button" ${x.end ? 'disabled' : `data-ces="ch-${esc(x.id)}"`} class="${x.m && x.d === x.m ? 'ok' : ''}" aria-label="${esc(x.t)}">${x.m && x.d === x.m ? '✓' : esc(x.n)}</button><p><span>${esc(x.t)}</span><small>${x.end ? (s.exam ? fmtD(s.exam) : '') : x.d + ' z ' + x.m + ' hotovo'}</small></p></div>`).join('')}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ces]'), h = b && $(b.dataset.ces); if (h) scrollTo({ top: h.getBoundingClientRect().top + scrollY - 90, behavior: SET().motion && !SET().calm ? 'smooth' : 'auto' }); });
 function viewSubj(s) {
   const p = plan(s), t = T();
   const chs = (s.chapters || []).map(c => { const d = c.items.filter(i => isDone(s, i.id)).length;
-    return `<h3 class="chap">${esc(c.n)}. ${esc(c.t)} <span class="mute">${esc(c.p || '')} · ${d}/${c.items.length}</span>${c.items.some(i => i.ex && i.ex.length) ? ` <a class="btn s" href="#h/${s.id}/video/${c.id}">▶ Jako video</a>` : ''}</h3>
+    return `<h3 class="chap" id="ch-${esc(c.id)}">${esc(c.n)}. ${esc(c.t)} <span class="mute">${esc(c.p || '')} · ${d}/${c.items.length}</span>${c.items.some(i => i.ex && i.ex.length) ? ` <a class="btn s" href="#h/${s.id}/video/${c.id}">▶ Jako video</a>` : ''}</h3>
      <ul class="list">${c.items.map(it => itemRow(s, { ...it, ch: c })).join('')}</ul>`; }).join('');
   const M = items(s), exs = (s.exams || []).map(x => itemRow(s, M[x.id])).join('');
   const checks = (s.checks || []).map((c, i) => { const on = P.checks[s.id]?.[i]; return `<li class="${on ? 'done' : ''}"><button class="chk ${on ? 'on' : ''}" data-chk="${s.id}|${i}" aria-pressed="${!!on}" aria-label="Umím: ${esc(c)}"></button><b style="font-weight:400">${esc(c)}</b></li>`; }).join('');
@@ -564,7 +570,7 @@ function viewSubj(s) {
      <div class="row" style="margin-top:10px"><a class="btn p s" href="#h/${s.id}">🎮 Procvičit</a><a class="btn s" href="#k/${s.id}">Kartičky</a></div></div>` : ''}
    ${s.links?.length ? `<div class="card"><h2>Materiály</h2><ul class="list">${s.links.map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b></a></li>`).join('')}</ul>${s.material ? `<p class="mute">Učíš se z: ${esc(s.material)}</p>` : ''}</div>` : ''}
   </div>
-  ${chs ? `<div class="card" style="margin-top:16px"><h2>Kapitoly</h2>${chs}</div>` : ''}
+  ${chs ? `<div class="card" style="margin-top:16px"><h2>Moje cesta</h2>${cesta(s)}</div><div class="card" style="margin-top:16px"><h2>Kapitoly</h2>${chs}</div>` : ''}
   ${exs ? `<div class="card" style="margin-top:16px"><h2>Cvičné ${s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'}</h2><ul class="list">${exs}</ul></div>` : ''}
   ${checks ? `<div class="card" style="margin-top:16px"><h2>Než půjdeš ke zkoušce</h2><ul class="list">${checks}</ul></div>` : ''}`;
   if ($('pass')) $('pass').onclick = () => { P.passed[s.id] = T(); save(); const nb = checkBadges(); celebrate('🏆', s.name + ': splněno!', 'Gratuluju! Tohle je velká věc.', s, unlock(), nb); save(); rerender(); };

@@ -218,7 +218,13 @@ details.adv{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}d
 /* ---------- uvnitř plánovače: stejné barvy a písmo, bez vlastní hlavičky navíc ---------- */
 html.emb .logo,html.emb #accB,html.emb .btn.plan,html.emb .tabs a.only{display:none}
 html.emb .tabs{margin-left:0}
-html.emb[data-theme=papir]{--paper:#fff1f8;--card:#fff;--ink:#3d0a2e;--mute:#6f4763;--line:#efcfe0;--rule:#f3dbe7;--acc:#b0186f;--nowbg:#b0186f;--hl:#ffe9f4;--hlb:#f3bcd8}
+html.emb[data-theme=papir]{--paper:#fbeff4;--card:#fff;--ink:#3d0a2e;--mute:#6f4763;--line:#efd3df;--rule:#f3dfe7;--acc:#7a1a43;--acc2:#f8dbe7;--nowbg:#641235;--hl:#fbe6ef;--hlb:#eec3d4}
 html.emb[data-theme=papir] .bar{background:#f6dcea}
-html.emb h1,html.emb h2,html.emb h3,html.emb .serif,html.emb .big,html.emb .now .t b{font-family:Outfit,system-ui,sans-serif}
+html.emb h1,html.emb h2,html.emb h3,html.emb .serif,html.emb .big,html.emb .now .t b{font-family:"Playfair Display",Georgia,serif}
 html.emb main{padding-top:24px;padding-bottom:80px}
+/* cesta předmětem: kapitoly jako barevné zastávky */
+.cesta{max-width:640px;margin:6px auto 14px}.ces{position:relative;height:76px}.ces svg{position:absolute;left:41%;width:18%;top:26px;height:76px;overflow:visible}
+.ces button{position:absolute;top:0;left:41%;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:19px;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 70%,#000),0 10px 18px rgba(60,20,40,.2);z-index:1}
+.ces.r button{left:59%}.ces button.ok{outline:3px solid var(--c);outline-offset:3px}.ces p{position:absolute;top:4px;margin:0;width:calc(41% - 40px);right:calc(59% + 38px);text-align:right;font-weight:600;font-size:15px;line-height:1.25}.ces.r p{right:auto;left:calc(59% + 38px);text-align:left}.ces p small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ces p span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:560px){.ces{height:88px}.ces svg{height:88px}.ces p{font-size:14px}}

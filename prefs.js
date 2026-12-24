@@ -12,6 +12,9 @@
     css += ff('Lexend', 'lexend-latin', w, LAT) + ff('Lexend', 'lexend-latin-ext', w, EXT);
     css += ff('Atkinson Hyperlegible', 'atkinson-hyperlegible-latin', w, LAT) + ff('Atkinson Hyperlegible', 'atkinson-hyperlegible-latin-ext', w, EXT);
   });
+  [['Great Vibes', 'great-vibes', 400, 'normal', '400'], ['Playfair Display', 'playfair-display', 600, 'normal', '500 700'], ['Playfair Display', 'playfair-display', 500, 'italic', '500']].forEach(([n, f, w, st, rw]) => [['latin', LAT], ['latin-ext', EXT]].forEach(([k, r]) => {
+    css += `@font-face{font-family:"${n}";src:url(${base}fonts/${f}-${k}-${w}-${st}.woff2) format("woff2");font-weight:${rw};font-style:${st};font-display:swap;unicode-range:${r}}`;
+  }));
   css += `
 html[data-font] body,html[data-font] body :not(svg):not(svg *){font-family:var(--ff),system-ui,sans-serif!important}
 html.zoom body{zoom:var(--fs)}
