@@ -214,3 +214,11 @@ details.adv{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}d
 .vno{position:absolute;right:16px;top:12px;font-size:13px;color:var(--mute)}
 .vctl{margin-bottom:8px}
 @media(max-width:640px){.hbtn .lbl,.tabs .lbl{display:none}}
+
+/* ---------- uvnitř plánovače: stejné barvy a písmo, bez vlastní hlavičky navíc ---------- */
+html.emb .logo,html.emb #accB,html.emb .btn.plan,html.emb .tabs a.only{display:none}
+html.emb .tabs{margin-left:0}
+html.emb[data-theme=papir]{--paper:#fff1f8;--card:#fff;--ink:#3d0a2e;--mute:#6f4763;--line:#efcfe0;--rule:#f3dbe7;--acc:#b0186f;--nowbg:#b0186f;--hl:#ffe9f4;--hlb:#f3bcd8}
+html.emb[data-theme=papir] .bar{background:#f6dcea}
+html.emb h1,html.emb h2,html.emb h3,html.emb .serif,html.emb .big,html.emb .now .t b{font-family:Outfit,system-ui,sans-serif}
+html.emb main{padding-top:24px;padding-bottom:80px}

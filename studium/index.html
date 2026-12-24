@@ -11,12 +11,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>
+/* Studium se otevírá uvnitř plánovače. Přímá adresa sem přesměruje (kromě odkazů z přihlašovacích e-mailů). */
+if (window.top === window.self) { if (!/access_token|type=|error/.test(location.hash) && !/[?&]code=/.test(location.search)) location.replace('../#studium/' + (location.hash.slice(1) || 'domu')); }
+else document.documentElement.classList.add('emb');
+</script>
 <script src="../prefs.js"></script>
 </head>
 <body>
 <header class="hdr"><div class="wrap hrow">
  <a href="#domu" class="logo"><i>§</i>Studium</a>
- <nav class="tabs" aria-label="Sekce"><a href="#domu" data-r="domu">Domů</a><a href="#rocnik" data-r="rocnik">1. ročník</a><a href="#hry" data-r="hry">Hry</a><a href="#odmeny" data-r="odmeny">Odměny</a><a href="#nastaveni" data-r="nastaveni" aria-label="Nastavení">⚙️<span class="lbl"> Nastavení</span></a></nav>
+ <nav class="tabs" aria-label="Sekce"><a href="#domu" data-r="domu">Domů</a><a href="#rocnik" data-r="rocnik">1. ročník</a><a href="#hry" data-r="hry">Hry</a><a href="#odmeny" data-r="odmeny">Odměny</a><a href="#nastaveni" data-r="nastaveni" class="only" aria-label="Nastavení">⚙️<span class="lbl"> Nastavení</span></a></nav>
  <div class="hbtn">
   <button class="btn lost s" id="lostB">Jsem ztracená</button>
   <button class="btn s" id="accB" aria-label="Účet"><span aria-hidden="true">👤</span><span class="lbl" id="accL">Účet</span></button>

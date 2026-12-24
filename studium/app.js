@@ -109,7 +109,7 @@ function streak() {
 function summary() {
   const t = T(), exams = [], pl = {}, today = [];
   subjects().forEach(s => {
-    if (s.exam && !passed(s)) exams.push({ n: s.name, d: s.exam, kind: s.kind || 'zkouška', room: s.room || '' });
+    if (s.exam && !passed(s)) exams.push({ id: s.id, n: s.name, d: s.exam, kind: s.kind || 'zkouška', room: s.room || '' });
     if (!planned(s)) return;
     const M = items(s), p = plan(s);
     Object.entries(p.days).forEach(([d, ids]) => {
@@ -524,7 +524,7 @@ function viewYear() {
   app.innerHTML = `${crumbs([['Domů', '#domu'], ['1. ročník']])}<h1>1. ročník</h1><p class="sub">Právnická fakulta UP v Olomouci · 2026/27</p>
   <div class="grid tiles">
    <a class="card tile sem" href="#zimni"><span class="tag">teď</span><h2>❄️ Zimní semestr</h2><p class="mute">${S.length} předmětů${nx ? ' · nejbližší: ' + esc(nx.short || nx.name) + ' ' + fmtD(nx.exam) : ''}</p></a>
-   <div class="card tile off" aria-disabled="true"><span class="tag">zamčeno</span><h2>🌱 Letní semestr</h2><p class="mute">Přijde na řadu po zkouškovém.</p></div>
+   <div class="card tile off" aria-disabled="true"><span class="tag">zamčeno</span><h2>🌱 Letní semestr</h2><p class="mute">Začíná 15. 2. Otevře se po zkouškovém.</p></div>
   </div>`;
 }
 function viewSemester() {
@@ -857,6 +857,13 @@ Cloud.init({ table: 'studium', get: () => P, status: t => { $('accL').textConten
 $('accB').onclick = () => Cloud.show();
 
 window.Hry && Hry.init({ app, esc, subj, subjects, items, col, save, timerStart, end: gameEnd, sayBtn: say, g, set: SET, setRate: r => { P.set.rate = r; save(); }, get P() { return P; } });
+/* plánovač ve stejném okně mění nastavení a profil → převzít, ať je další uložení nepřepíše */
+addEventListener('storage', e => {
+  if (e.key !== 'studium' || !e.newValue) return;
+  let n; try { n = JSON.parse(e.newValue); } catch (x) { return; }
+  if ((n.ts || 0) > (P.ts || 0)) P = Object.assign(FRESH(), n); else { P.set = n.set || {}; if (n.me) P.me = n.me; }
+  Prefs.apply(SET()); if (!app.contains(document.activeElement)) rerender();
+});
 Prefs.apply(SET());
 P.sum = summary(); try { localStorage.setItem('studium', JSON.stringify(P)); } catch (e) {}
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (/nastaveni/.test(location.hash)) rerender(); };
